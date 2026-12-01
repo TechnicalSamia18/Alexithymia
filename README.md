@@ -1,4 +1,4 @@
-# 🌸 FEELORA — a gentle, agent-powered wellness space for alexithymia
+# 🌸 FEELORA: a gentle, agent-powered wellness space for alexithymia
 
 **FEELORA** helps people who struggle to name emotions (alexithymia — common with autism, ADHD and anxiety) explore what they feel through **body sensations, journaling, and a real AI agent that never tells you what you feel**.
 
@@ -33,28 +33,6 @@ Without the server, `feelora.html` still opens as a fully working static demo (s
 | `server.mjs` | Local server: serves the app + `/api/chat` + `/api/health` |
 | `api/*.mjs` | The same agent core as **Vercel serverless functions** — one implementation, two runtimes |
 
-## Key & billing (read this if the badge is yellow)
-
-The chat badge diagnoses your setup precisely: 🟢 agent ready · 🟡 server reached but key blocked (with the reason) · ⚪ demo mode (no server).
-
-**Verified diagnosis for the current key (30 Nov):** Google's API answers `The Gemini API free tier is not available for this project — set up billing to upgrade to the paid tier` and `User location is not supported for the API use`. This is **not a code bug** — the Gemini API *free tier* simply isn't offered for this region/project. Two fixes, both covered by the Buildathon:
-
-1. **Enable billing on the project** — the paid tier works in more regions than the free tier. The compulsory Google Cloud credits do exactly this; afterwards `node server.mjs` connects instantly, no code change.
-2. **Deploy the server (Cloud Run, Vercel, Render, Railway)** — requests then originate from a supported region (e.g. Vercel's default US region), and the same key works as-is.
-
-## Deploy: GitHub → Vercel (recommended — free, mic + real agent)
-
-The repo is ready: `index.html` (static app) + `api/chat.mjs` & `api/health.mjs` (Vercel serverless functions sharing one agent core with `server.mjs`).
-
-1. Push this folder to a GitHub repo (see "Repo tips" below — `.gitignore` already protects `.env.local`).
-2. On [vercel.com](https://vercel.com): **Add New → Project → Import** the repo → Framework Preset: **Other** → Deploy. No build settings needed.
-3. Project → **Settings → Environment Variables**: add `GEMINI_API_KEY` = your key → **Redeploy**.
-4. Open your `https://<project>.vercel.app` — the badge goes 🟢 (or 🟡 with the reason), **the microphone works** (https), and Flora is the real Gemini agent.
-
-Why Vercel + GitHub works: Vercel serves the app over **https** (so the browser allows the mic), and the serverless functions run in a US region — which usually also clears the Gemini region error *without* billing. Every `git push` auto-deploys. (Alternative: Render/Railway run `node server.mjs` as-is — same result.)
-
-GitHub Pages alone is **not** enough for the Buildathon: mic works there (https) but there is no backend, so Flora stays in demo mode.
-
 ## Where the agent is (and why it's safe)
 
 - `server.mjs` → `/api/chat` proxies to **Gemini 2.5 Flash** with a strict persona ("Flora"):
@@ -79,7 +57,7 @@ GitHub Pages alone is **not** enough for the Buildathon: mic works there (https)
 
 "Duolingo, but for emotions": a **daily gentle quest** (rotates automatically), a **forgiving streak** (built from your own check-ins — it counts *noticing*, not perfection), and a **daily journal seed prompt**. No shame mechanics — the streak is called "gentle streak" on purpose.
 
-## For the Buildathon submission
+## For submission
 
 - **Agents at the core:** Flora is a tool-using single agent (structured-output Gemini with persona + safety rules + exercise suggestions) doing the core work: turning vague feelings into tentative words and next steps.
 - **Google Cloud credits:** the Gemini API call is the credit usage — screenshot the redemption and note "Gemini API powers the Flora agent's chat" in the form.
@@ -87,7 +65,7 @@ GitHub Pages alone is **not** enough for the Buildathon: mic works there (https)
 - **Repo tips:** put `feelora.html`, `server.mjs`, `package.json`, this README and a `.gitignore` (add `.env.local`!) on GitHub. Record the demo video with the agent connected so the green badge shows.
 - **Voice (Phase 4, done):** transcript-first voice input — speech is transcribed on-device, **you review/edit the words**, and only the text reaches the agent. Emotion is never read from tone (deliberate PRD decision, ethically important for alexithymia). Chrome/Edge/Safari transcribe; other browsers get an editable text fallback.
 
-## Ethics notes (HCI PBL)
+## Ethics notes 
 
 - FEELORA is explicitly **not** a diagnosis or therapy, and says so in the footer.
 - Tentative vocabulary + "Not sure?" options everywhere; consent-based journaling; delete/erase always available.

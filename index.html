@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-ts="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FEELORA · Emotional Wellness Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%238b7ab8'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='Georgia'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5 13.7 13.7 8.5 15.5l1.8-5.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-body" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v6m0 0-3 7m3-7 3 7M6.5 11.5 12 10l5.5 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 5.5v15M20 18v3H6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="m12 4 10 4.5L12 13 2 8.5zM6 10.5V15c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5M22 8.5V14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v3m0 13v3M2.5 12h3m13 0h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.7 4.9 4.8 1.6-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.6zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.9 6.4.6-4.8 4.3 1.4 6.2L12 16.7 6.4 20l1.4-6.2L3 9.5l6.4-.6z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M19 4C10 4.5 5.5 9 5.2 17.6c0 .4.3.8.7.8C14.5 19 19.6 13 19 4zM5.9 18.3C9 12.5 12 9.5 16.5 6.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.3-9.3C1.4 7.4 3.5 4.5 6.6 4.5c2 0 3.9 1.2 5.4 3.4 1.5-2.2 3.4-3.4 5.4-3.4 3.1 0 5.2 2.9 3.9 6.2C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lotus" viewBox="0 0 24 24"><path d="M12 4.5c1.8 2 2.6 4.2 2.6 6.5S13.8 15 12 16c-1.8-1-2.6-2.7-2.6-5S10.2 6.5 12 4.5zM12 16c-2.6 1.4-5.6 1-8-1.4 1-2.6 3-4.2 5.8-4.4M12 16c2.6 1.4 5.6 1 8-1.4-1-2.6-3-4.2-5.8-4.4M4 19.5h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.6 8 8 0 1 0 19.5 14.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.5m0 14v2.5M2.5 12H5m14 0h2.5M4.8 4.8l1.8 1.8m10.8 10.8 1.8 1.8m0-14.4-1.8 1.8M6.6 17.4l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5m-4 3h3M12 3a6.5 6.5 0 0 1 4 11.6c-.8.7-1.2 1.5-1.4 2.4h-5.2c-.2-.9-.6-1.7-1.4-2.4A6.5 6.5 0 0 1 12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9.5V13l2.5 2M9.5 3h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2.5-7.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m11.5 10.5 8-8m-3 3 2.5 2.5m-5-5 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-prefs" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 12h3m4 0h9M4 17h13m3 0h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#8b7ab8"/><path d="M16 7c3 3.4 3 7.2 0 9.4-3-2.2-3-6 0-9.4zM10 21c2.2-3.6 4.4-5.2 8-6M22 21c-2.2-3.6-4.4-5.2-8-6" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <span class="word">FEELORA</span>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button data-page="home" class="active"><svg><use href="#i-home"/></svg><span>Home</span></button>
+      <button data-page="discover"><svg><use href="#i-compass"/></svg><span>Discover</span></button>
+      <button data-page="body"><svg><use href="#i-body"/></svg><span>Body Explorer</span></button>
+      <button data-page="exercises"><svg><use href="#i-play"/></svg><span>Exercises</span></button>
+      <button data-page="journal"><svg><use href="#i-book"/></svg><span>Journal</span></button>
+      <button data-page="history"><svg><use href="#i-clock"/></svg><span>History</span></button>
+      <button data-page="learn"><svg><use href="#i-cap"/></svg><span>Learn</span></button>
+      <button data-page="settings"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
+      <button data-page="account"><svg><use href="#i-user"/></svg><span>Account</span></button>
+    </nav>
+    <div class="side-foot">A space for self-reflection, not a diagnosis or emergency service. ♡</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <img class="deco" data-img="k8" alt="" style="left:-6px;bottom:-8px;width:84px;border-radius:0 0 0 18px">
+    <img class="deco" data-img="k10" alt="" style="right:-4px;top:120px;width:52px">
+    <div class="topbar">
+      <button class="burger" id="burger" aria-label="Open menu"><svg><use href="#i-menu"/></svg></button>
+      <span class="top-title" id="topTitle">Home · Your gentle space</span>
+      <span class="top-spacer"></span>
+      <button class="avatar" id="avatarBtn" aria-label="Open account"><img data-img="k6" alt=""></button>
+      <button class="icon-btn" id="gearBtn" aria-label="Open settings"><svg><use href="#i-gear"/></svg></button>
+    </div>
+
+    <!-- ======== HOME ======== -->
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <img class="hero-art" data-img="hero" alt="Flora the kitten resting on a blossoming branch">
+        <div class="hero-copy">
+          <h1><span class="hello">Hello there,</span>How are you feeling today?</h1>
+          <p class="sub">You can tell me, explore, or just be here. &hearts;</p>
+          <div class="hero-btns">
+            <button class="hbtn" data-goto="discover"><span class="h-ico"><svg><use href="#i-chat"/></svg></span><span><b>Chat with Flora</b><span>Talk or type</span></span></button>
+            <button class="hbtn" id="speakBtn"><span class="h-ico"><svg><use href="#i-mic"/></svg></span><span><b>Speak to Flora</b><span>Share out loud</span></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mood-bar" role="group" aria-label="How are you feeling today?">
+        <button class="mood" data-mood="calm" aria-pressed="false"><img data-img="k5" alt=""><span class="m-label">Calm</span></button>
+        <button class="mood" data-mood="sad" aria-pressed="false"><img data-img="k3" alt=""><span class="m-label">Sad</span></button>
+        <button class="mood" data-mood="anxious" aria-pressed="false"><img data-img="k7" alt=""><span class="m-label">Anxious</span></button>
+        <button class="mood" data-mood="angry" aria-pressed="false"><img data-img="k4" alt=""><span class="m-label">Angry</span></button>
+        <button class="mood" data-mood="joyful" aria-pressed="false"><img data-img="k2" alt=""><span class="m-label">Joyful</span></button>
+        <button class="mood-unsure" id="unsureBtn">Not sure? That's okay &rarr;</button>
+      </div>
+      <div class="mood-info" id="moodInfo" role="note" aria-label="What this emotion means"></div>
+
+      <div class="dash">
+        <div class="card g-chart">
+          <div class="card-head">
+            <h3>Your mood this week</h3>
+            <span class="spacer"></span>
+            <button class="link-btn" data-goto="history">View history <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <div style="position:relative">
+            <svg id="weekChart" viewBox="0 0 560 190" role="img" aria-label="Mood pattern for the last 7 days"></svg>
+            <span class="today-tag" id="todayTag">today is open ✦</span>
+          </div>
+          <div class="chart-days" id="chartDays"></div>
+        </div>
+
+        <div class="card g-body">
+          <div class="card-head">
+            <h3>Quick Tools</h3>
+          </div>
+          <button class="qtool" data-goto="exercises"><span class="q-ico"><svg><use href="#i-play"/></svg></span><span><b>Try an Exercise</b><span>Short guided practices</span></span></button>
+          <button class="qtool" data-goto="body"><span class="q-ico"><svg><use href="#i-body"/></svg></span><span><b>Explore Your Body</b><span>Notice what you feel</span></span></button>
+          <button class="qtool" data-goto="journal"><span class="q-ico"><svg><use href="#i-book"/></svg></span><span><b>Open Journal</b><span>Write it down, gently</span></span></button>
+        </div>
+
+        <div class="card g-prog">
+          <div class="card-head"><h3>Your Progress</h3></div>
+          <div class="ring-flex">
+            <div class="ring-box">
+              <svg viewBox="0 0 112 112" aria-hidden="true">
+                <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a5c49a"/><stop offset="1" stop-color="#8b7ab8"/></linearGradient></defs>
+                <circle cx="56" cy="56" r="48" fill="none" stroke="var(--accent-soft)" stroke-width="9"/>
+                <circle id="ringVal" cx="56" cy="56" r="48" fill="none" stroke="url(#ringGrad)" stroke-width="9"
+                        stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+              </svg>
+              <div class="ring-num"><span class="pct" id="pct">—</span><span class="pct-l">this week</span></div>
+            </div>
+            <div>
+              <div class="stat"><span class="s-ico"><svg><use href="#i-calendar"/></svg></span><div><div class="s-num" id="statJournal">0</div><div class="s-lab">Journal<br>Entries</div></div></div>
+              <div class="stat"><span class="s-ico"><svg><use href="#i-star"/></svg></span><div><div class="s-num" id="statEx">0</div><div class="s-lab">Exercises<br>Started</div></div></div>
+              <div class="stat"><span class="s-ico"><svg><use href="#i-check"/></svg></span><div><div class="s-num" id="statDone">0</div><div class="s-lab">Exercises<br>Completed</div></div></div>
+            </div>
+          </div>
+          <div class="praise"><svg><use href="#i-spark"/></svg><span><b>You're doing great!</b>&nbsp;Small steps count. &hearts;</span></div>
+          <div class="demo-note">Progress grows from your own check-ins — nothing here is a grade.</div>
+        </div>
+
+        <div class="col g-side">
+          <div class="card">
+            <div class="card-head">
+              <h3>Today's Gentle Quest</h3>
+              <span class="spacer"></span>
+              <span class="quest-chip" id="streakChip">✦ 0-day streak</span>
+            </div>
+            <div id="questBody"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <span style="font-weight:700;font-size:.95rem">Recent Journal</span>
+              <span class="spacer"></span>
+              <button class="link-btn" data-goto="history" data-tab="journal">See all <svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <div id="homeRecent"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Mood Insights</h3></div>
+            <div class="insight">
+              <svg><use href="#i-bulb"/></svg>
+              <span id="insightText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card g-ex">
+          <div class="card-head">
+            <h3>Try an Exercise</h3>
+            <span class="spacer"></span>
+            <button class="link-btn" data-goto="exercises">See all <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="ex-grid home4" id="exGridHome"></div>
+        </div>
+      </div>
+
+      <div class="remind">
+        <span class="r-ico"><svg><use href="#i-leaf"/></svg></span>
+        <span><b>A gentle reminder</b><span>It's okay not to know what you feel. You can just start here. &hearts;</span></span>
+      </div>
+    </section>
+
+    <!-- ======== DISCOVER · CHAT WITH FLORA ======== -->
+    <section class="page" id="page-discover">
+      <div class="chat-wrap">
+        <div class="page-head">
+          <h2>Chat with Flora &hearts;</h2>
+          <div class="ph-sub">You can talk to me about anything...</div>
+        </div>
+        <div style="display:flex;justify-content:center"><div class="seg" role="group" aria-label="Input mode">
+          <button id="modeText" aria-pressed="true"><svg><use href="#i-chat"/></svg>Text</button>
+          <button id="modeVoice" aria-pressed="false"><svg><use href="#i-mic"/></svg>Voice</button>
+        </div></div>
+        <div class="chat-box">
+          <div class="chat-scroll" id="chatScroll" aria-live="polite"></div>
+          <div class="chat-sugg" id="chatSugg">
+            <button class="sugg" data-say="Try a breathing exercise">Try a breathing exercise</button>
+            <button class="sugg" data-say="Tell me more">Tell me more</button>
+            <button class="sugg" data-say="Just chat">Just chat</button>
+          </div>
+          <div class="chat-input">
+            <input id="chatInput" type="text" placeholder="Type a message..." aria-label="Type a message to Flora">
+            <button class="icon-btn" id="micBtn" aria-label="Voice input"><svg><use href="#i-mic"/></svg></button>
+            <button class="send-btn" id="sendBtn" aria-label="Send message"><svg><use href="#i-send"/></svg></button>
+          </div>
+          <div class="chat-note">Demo companion — Flora's full understanding, transcript review and tentative emotion words arrive in Phase 4. This chat never saves anything.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== BODY EXPLORER ======== -->
+    <section class="page" id="page-body">
+      <div class="page-head">
+        <h2>Body Explorer</h2>
+        <div class="ph-sub">Explore what your body might be telling you — a sensation is just an observation, not a diagnosis.</div>
+      </div>
+      <div class="be-page">
+        <div class="be-big">
+          <svg viewBox="0 0 120 260" aria-label="Body silhouette with sensation points">
+            <g fill="var(--accent-soft)" stroke="var(--line)" stroke-width="1.5">
+              <circle cx="60" cy="25" r="14"/>
+              <rect x="54.5" y="37" width="11" height="10" rx="4"/>
+              <rect x="44" y="46" width="32" height="72" rx="15"/>
+              <rect x="28" y="52" width="13" height="72" rx="6.5"/>
+              <rect x="79" y="52" width="13" height="72" rx="6.5"/>
+              <rect x="45.5" y="112" width="13" height="84" rx="6.5"/>
+              <rect x="61.5" y="112" width="13" height="84" rx="6.5"/>
+            </g>
+            <g id="beDots" fill="var(--accent)" stroke="var(--card)" stroke-width="1.5">
+              <circle class="be-dot" data-part="head" cx="60" cy="25" r="4.5"/>
+              <circle class="be-dot" data-part="chest" cx="60" cy="66" r="4.5"/>
+              <circle class="be-dot" data-part="shoulders" cx="74" cy="52" r="4.5"/>
+              <circle class="be-dot" data-part="stomach" cx="60" cy="96" r="4.5"/>
+              <circle class="be-dot" data-part="hands" cx="34.5" cy="122" r="4.5"/>
+              <circle class="be-dot" data-part="legs" cx="52" cy="178" r="4.5"/>
+            </g>
+          </svg>
+        </div>
+        <div class="sense-card">
+          <h3 style="font-size:.95rem;margin-bottom:14px">Where do you notice it?</h3>
+          <div id="partRows"></div>
+          <div class="be-desc" id="beDesc">Choose a body area — or tap a glowing point on the body. This is just an observation, never a diagnosis.</div>
+          <div class="not-sure">
+            <span><b>Not sure?</b>That's perfectly fine. Try a quick check-in exercise instead.</span>
+            <button class="start-btn" data-ex="breathing">Start <svg><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== EXERCISES ======== -->
+    <section class="page" id="page-exercises">
+      <div class="page-head">
+        <h2>Exercises</h2>
+        <div class="ph-sub">Small steps, big difference. &hearts;</div>
+      </div>
+      <div class="filter-chips" id="exFilters" role="group" aria-label="Filter exercises">
+        <button class="fchip" data-cat="all" aria-pressed="true">All</button>
+        <button class="fchip" data-cat="calm" aria-pressed="false">Calm</button>
+        <button class="fchip" data-cat="focus" aria-pressed="false">Focus</button>
+        <button class="fchip" data-cat="release" aria-pressed="false">Release</button>
+        <button class="fchip" data-cat="self-compassion" aria-pressed="false">Self-Compassion</button>
+      </div>
+      <div class="ex-grid" id="exGrid" style="max-width:960px"></div>
+    </section>
+
+    <!-- ======== JOURNAL ======== -->
+    <section class="page" id="page-journal">
+      <div class="page-head">
+        <h2>Journal</h2>
+        <div class="ph-sub">Write, reflect, and grow. &hearts;</div>
+      </div>
+      <div class="jr-page">
+        <div class="card jr-write">
+          <h3 style="font-size:.98rem;margin-bottom:4px">How are you feeling right now?</h3>
+          <p class="ph-sub" id="jrPrompt" style="font-style:italic;margin:2px 0 12px"></p>
+          <textarea id="jrText" placeholder="Type here... in your own words, at your own pace. 'I'm not sure' is a valid entry."></textarea>
+          <div class="jr-moods" id="jrMoods" role="group" aria-label="Optional mood tag">
+            <button class="jm" data-mood="calm" aria-pressed="false"><img data-img="k5" alt="">Calm</button>
+            <button class="jm" data-mood="sad" aria-pressed="false"><img data-img="k3" alt="">Sad</button>
+            <button class="jm" data-mood="anxious" aria-pressed="false"><img data-img="k7" alt="">Anxious</button>
+            <button class="jm" data-mood="angry" aria-pressed="false"><img data-img="k4" alt="">Angry</button>
+            <button class="jm" data-mood="joyful" aria-pressed="false"><img data-img="k2" alt="">Joyful</button>
+            <button class="jm" data-mood="unsure" aria-pressed="false">Not sure</button>
+          </div>
+          <button class="save-btn" id="jrSave"><svg><use href="#i-check"/></svg>Save Entry</button>
+          <div class="consent-note">Nothing is saved until you press Save — and you can delete any entry, any time. &hearts;</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent Entries</h3>
+            <span class="spacer"></span>
+            <button class="link-btn" data-goto="history" data-tab="journal">See all <svg><use href="#i-arrow"/></svg></button>
+          </div>
+          <div id="journalList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== HISTORY ======== -->
+    <section class="page" id="page-history">
+      <div class="page-head">
+        <h2>History</h2>
+        <div class="ph-sub">Track your journey. &hearts; Patterns, not scores.</div>
+      </div>
+      <div style="text-align:center"><div class="hs-tabs" id="hsTabs" role="group" aria-label="History tabs">
+        <button data-tab="mood" aria-pressed="true">Mood History</button>
+        <button data-tab="ex" aria-pressed="false">Exercises</button>
+        <button data-tab="journal" aria-pressed="false">Journal</button>
+      </div></div>
+      <div style="max-width:860px;margin:0 auto">
+        <div class="hs-panel active" id="hs-mood">
+          <div class="card">
+            <div style="position:relative">
+              <svg id="histChart" viewBox="0 0 560 190" role="img" aria-label="Mood history"></svg>
+            </div>
+            <div class="chart-days" id="histDays"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px" class="hs-two">
+            <div class="card">
+              <div class="card-head"><h3>Top Emotions This Week</h3></div>
+              <div class="top-chips" id="topChips"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Mood Insights</h3></div>
+              <div class="insight"><svg><use href="#i-bulb"/></svg><span id="histInsight"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="hs-panel" id="hs-ex">
+          <div class="card"><div class="card-head"><h3>Exercises</h3></div><div id="hsExList"></div></div>
+        </div>
+        <div class="hs-panel" id="hs-journal">
+          <div class="card"><div class="card-head"><h3>Journal Entries</h3></div><div id="hsJrList"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== LEARN ======== -->
+    <section class="page" id="page-learn">
+      <div class="page-head">
+        <h2>Learn</h2>
+        <div class="ph-sub">Understand your emotions, at your own pace. &hearts;</div>
+      </div>
+      <div class="ln-page">
+        <div class="ln-nav" id="lnNav" aria-label="Learn topics">
+          <span class="ln-cap">Emotion Vocabulary</span>
+          <button data-topic="anxiety" class="active">Anxiety</button>
+          <button data-topic="stress">Stress</button>
+          <button data-topic="sadness">Sadness</button>
+          <button data-topic="anger">Anger</button>
+          <button data-topic="joy">Joy</button>
+          <button data-topic="calm">Calm</button>
+          <button data-topic="selfcare">Self-Care</button>
+          <button data-topic="habits">Healthy Habits</button>
+        </div>
+        <div class="card">
+          <div class="ln-content">
+            <div>
+              <h3 id="lnTitle" style="font-family:var(--serif);font-size:1.5rem;margin-bottom:10px"></h3>
+              <p class="ln-def" id="lnDef"></p>
+              <div class="ln-h">Examples:</div>
+              <ul class="ln-ex" id="lnEx"></ul>
+              <div class="ln-h">Related Emotions</div>
+              <div class="top-chips" id="lnRel"></div>
+            </div>
+            <img class="ln-art" id="lnArt" data-img="k0" alt="Flora the mascot">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SETTINGS ======== -->
+    <section class="page" id="page-settings">
+      <div class="page-head">
+        <h2>Settings</h2>
+        <div class="ph-sub">Personalize your FEELORA experience. &hearts;</div>
+      </div>
+      <div class="st-page">
+        <div class="st-tabs" id="stTabs" role="group" aria-label="Settings tabs">
+          <button data-tab="appearance" aria-pressed="true">Appearance</button>
+          <button data-tab="notifications" aria-pressed="false">Notifications</button>
+          <button data-tab="privacy" aria-pressed="false">Privacy</button>
+        </div>
+        <div class="st-panel active" id="st-appearance">
+          <div class="card">
+            <div class="st-row"><div class="sr-txt"><b>Theme</b><span>Light · Nature · Calm</span></div></div>
+            <div class="theme-row" id="themeRow" role="group" aria-label="Theme">
+              <button class="theme-opt" data-theme="light" aria-pressed="true">
+                <span class="t-ico" style="background:#fdf3d8;color:#d3a04d"><svg><use href="#i-sun"/></svg></span>
+                <b>Light</b><span>Soft cream, daytime</span></button>
+              <button class="theme-opt" data-theme="nature" aria-pressed="false">
+                <span class="t-ico" style="background:#e6efdb;color:#5e814d"><svg><use href="#i-leaf"/></svg></span>
+                <b>Nature</b><span>Gentle greens</span></button>
+              <button class="theme-opt" data-theme="calm" aria-pressed="false">
+                <span class="t-ico" style="background:#3a3550;color:#c6b9ec"><svg><use href="#i-moon"/></svg></span>
+                <b>Calm</b><span>Dim and quiet</span></button>
+            </div>
+            <div class="st-row" style="margin-top:8px"><div class="sr-txt"><b>Text Size</b><span>Choose what's comfortable</span></div>
+              <div style="display:flex;gap:8px" id="tsRow" role="group" aria-label="Text size">
+                <button class="aa" data-ts="s" style="font-size:.85rem">Aa</button>
+                <button class="aa" data-ts="m" aria-pressed="true" style="font-size:1rem">Aa</button>
+                <button class="aa" data-ts="l" style="font-size:1.2rem">Aa</button>
+              </div>
+            </div>
+            <div class="st-row"><div class="sr-txt"><b>Reduce Animations</b><span>A simpler experience — petals and motion off</span></div>
+              <button class="switch" id="animSwitch" role="switch" aria-checked="false" aria-label="Reduce animations"></button>
+            </div>
+          </div>
+        </div>
+        <div class="st-panel" id="st-notifications">
+          <div class="card">
+            <div class="st-row"><div class="sr-txt"><b>Gentle check-in reminder</b><span>A soft daily nudge to notice how you feel</span></div>
+              <button class="switch" id="notifSwitch" role="switch" aria-checked="false" aria-label="Gentle check-in reminder"></button></div>
+            <div class="st-row"><div class="sr-txt"><b>Insight notes</b><span>Occasional gentle patterns in your week</span></div>
+              <button class="switch" id="insSwitch" role="switch" aria-checked="true" aria-label="Insight notes"></button></div>
+            <p class="consent-note">These preferences are remembered in this browser. Real reminders arrive with Phase 5.</p>
+          </div>
+        </div>
+        <div class="st-panel" id="st-privacy">
+          <div class="card">
+            <div class="st-row"><div class="sr-txt"><b>Everything stays in this browser</b><span>Your reflections live only on this device, in localStorage — nothing is uploaded</span></div>
+              <button class="switch" role="switch" aria-checked="true" disabled style="opacity:.6;cursor:default"></button></div>
+            <div class="st-row"><div class="sr-txt"><b>Erase all my data</b><span>Deletes every mood, entry and preference from this browser</span></div>
+              <button class="start-btn" id="eraseBtn" style="background:var(--rose)">Erase</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ACCOUNT ======== -->
+    <section class="page" id="page-account">
+      <div class="page-head">
+        <h2>Account</h2>
+        <div class="ph-sub">Your space, your journey. &hearts;</div>
+      </div>
+      <div class="acct-page">
+        <div class="card profile-card">
+          <img class="p-img" id="pImg" data-img="k6" alt="Your profile kitten">
+          <h3 id="pName">Your name</h3>
+          <div class="p-mail" id="pMail">you@example.com</div>
+          <button class="btn-ghost" id="photoBtn">Change Photo</button>
+          <input type="file" id="photoInput" accept="image/*" style="display:none">
+        </div>
+        <div class="card">
+          <div class="menu-list">
+            <div>
+              <button class="menu-item" type="button" data-acc="info"><svg><use href="#i-user"/></svg>Personal Information</button>
+              <div id="accInfo" style="display:none;padding:16px 8px 4px">
+                <div class="field"><label>NAME</label><input id="inName" placeholder="Your name (optional)"></div>
+                <div class="field"><label>EMAIL</label><input id="inMail" type="email" placeholder="you@example.com"></div>
+                <button class="save-btn" id="saveInfo"><svg><use href="#i-check"/></svg>Save</button>
+              </div>
+            </div>
+            <button class="menu-item" data-goto="settings"><svg><use href="#i-prefs"/></svg>Account Preferences</button>
+            <button class="menu-item" data-acc="pw"><svg><use href="#i-key"/></svg>Change Password</button>
+            <button class="menu-item danger" id="logoutBtn"><svg><use href="#i-x"/></svg>Log Out</button>
+          </div>
+          <p class="consent-note" id="pwNote" style="display:none">Accounts and passwords arrive with Phase 5 — right now FEELORA keeps everything local, so there's nothing to sign into. &hearts;</p>
+        </div>
+      </div>
+    </section>
+
+    <footer style="margin-top:34px;font-size:.7rem;color:var(--ink-faint);text-align:center;line-height:1.6;position:relative;z-index:2">
+      ✻ FEELORA · A space for self-reflection, not a diagnosis.<br>
+      Not a therapist, treatment, or emergency service. If you may be in immediate danger, contact your local emergency service or someone you trust.
+    </footer>
+  </main>
+</div>
+
+<!-- exercise modal -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+  <div class="modal">
+    <img data-img="k1" alt="">
+    <div class="m-kick" id="exKick">Exercise</div>
+    <h3 id="exTitle">Exercise</h3>
+    <p id="exDesc"></p>
+    <div class="breath-ring" id="breathRing" style="display:none">breathe</div>
+    <ol id="exSteps"></ol>
+    <div class="step-ind" id="stepInd" style="display:none"></div>
+    <div class="m-actions" id="exActions">
+      <button class="btn-ghost" id="exClose">Maybe later</button>
+      <span class="spacer"></span>
+      <button class="btn-primary" id="exPrev" style="display:none">Back</button>
+      <button class="btn-primary" id="exNext">Begin</button>
+    </div>
+  </div>
+</div>
+
+<!-- voice input · transcript-first -->
+<div class="overlay" id="voiceOverlay" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="modal">
+    <img data-img="k1" alt="">
+    <div class="m-kick">Voice · transcript first</div>
+    <h3 id="vTitle">Your words, your edit</h3>
+    <p id="voiceStatus">Listening… speak freely.</p>
+    <textarea id="voiceText" aria-label="Voice transcript — edit before sending"
+      style="width:100%;min-height:130px;border:1px solid var(--line);background:var(--card2);border-radius:14px;
+      padding:14px;font-size:.9rem;font-family:inherit;color:var(--ink);resize:vertical;outline:none;line-height:1.6"
+      placeholder="What you say appears here — edit anything wrong before sending."></textarea>
+    <p class="consent-note" style="margin:10px 0 0">Transcript-first on purpose: FEELORA never reads emotion from your voice — only from these words, and only after you approve them. The audio itself is never stored or sent.</p>
+    <div class="m-actions">
+      <button class="btn-ghost" id="voiceCancel">Cancel</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="voiceRetry"><svg width="15" height="15"><use href="#i-mic"/></svg>Listen again</button>
+      <button class="btn-primary" id="voiceSend">Send to Flora</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="imgs-a.js"></script>
+<script src="imgs-b.js"></script>
+<script src="imgs-c.js"></script>
+<script src="imgs-d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

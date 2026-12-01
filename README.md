@@ -1,4 +1,4 @@
-# 🌸 FEELORA: a gentle, agent-powered wellness space for alexithymia
+# 🌸 FEELORA — a gentle, agent-powered wellness space for alexithymia
 
 **FEELORA** helps people who struggle to name emotions (alexithymia — common with autism, ADHD and anxiety) explore what they feel through **body sensations, journaling, and a real AI agent that never tells you what you feel**.
 
@@ -20,7 +20,18 @@ node server.mjs
 
 The chat badge turns green: **"Connected to Flora's real agent (Gemini, server-side)"**.
 
-Without the server, `index.html` still opens as a fully working static demo (scripted Flora, all pages, all data in localStorage).
+Without the server, `feelora.html` still opens as a fully working static demo (scripted Flora, all pages, all data in localStorage).
+
+## Project layout
+
+| File | What it is |
+|---|---|
+| `index.html` | App markup (loads `styles.css`, the `imgs-*.js` art modules, then `app.js`) |
+| `styles.css` | All styling |
+| `app.js` | All app logic — moods, chat, journal, exercises, voice, history |
+| `imgs-a.js … imgs-d.js` | The artwork (hero, background, mood tiles, Flora) as small data-URI modules |
+| `server.mjs` | Local server: serves the app + `/api/chat` + `/api/health` |
+| `api/*.mjs` | The same agent core as **Vercel serverless functions** — one implementation, two runtimes |
 
 ## Key & billing (read this if the badge is yellow)
 
@@ -35,8 +46,8 @@ The chat badge diagnoses your setup precisely: 🟢 agent ready · 🟡 server r
 
 The repo is ready: `index.html` (static app) + `api/chat.mjs` & `api/health.mjs` (Vercel serverless functions sharing one agent core with `server.mjs`).
 
-1. This repo already lives on GitHub — go straight to step 2.
-2. On [vercel.com](https://vercel.com): **Add New → Project → Import** `TechnicalSamia18/Alexithymia` → Framework Preset: **Other** → Deploy. No build settings needed.
+1. Push this folder to a GitHub repo (see "Repo tips" below — `.gitignore` already protects `.env.local`).
+2. On [vercel.com](https://vercel.com): **Add New → Project → Import** the repo → Framework Preset: **Other** → Deploy. No build settings needed.
 3. Project → **Settings → Environment Variables**: add `GEMINI_API_KEY` = your key → **Redeploy**.
 4. Open your `https://<project>.vercel.app` — the badge goes 🟢 (or 🟡 with the reason), **the microphone works** (https), and Flora is the real Gemini agent.
 
@@ -73,10 +84,10 @@ GitHub Pages alone is **not** enough for the Buildathon: mic works there (https)
 - **Agents at the core:** Flora is a tool-using single agent (structured-output Gemini with persona + safety rules + exercise suggestions) doing the core work: turning vague feelings into tentative words and next steps.
 - **Google Cloud credits:** the Gemini API call is the credit usage — screenshot the redemption and note "Gemini API powers the Flora agent's chat" in the form.
 - **Deploy ideas:** Cloud Run / Render / Railway — it's one Node file, `node server.mjs` is the start command. Set `GEMINI_API_KEY` as an env var in the host.
-- **Repo tips:** `.env.local` is git-ignored — the key never lands on GitHub. Record the demo video with the agent connected so the green badge shows.
+- **Repo tips:** put `feelora.html`, `server.mjs`, `package.json`, this README and a `.gitignore` (add `.env.local`!) on GitHub. Record the demo video with the agent connected so the green badge shows.
 - **Voice (Phase 4, done):** transcript-first voice input — speech is transcribed on-device, **you review/edit the words**, and only the text reaches the agent. Emotion is never read from tone (deliberate PRD decision, ethically important for alexithymia). Chrome/Edge/Safari transcribe; other browsers get an editable text fallback.
 
-## Ethics notes 
+## Ethics notes (HCI PBL)
 
 - FEELORA is explicitly **not** a diagnosis or therapy, and says so in the footer.
 - Tentative vocabulary + "Not sure?" options everywhere; consent-based journaling; delete/erase always available.

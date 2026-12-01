@@ -1,0 +1,770 @@
+/* ---------- image map & static art wiring (art lives in tiny imgs-*.js modules) ---------- */
+const IMG = window.FEELORA_IMGS || {};
+(function(){
+  if (IMG.tree) document.body.style.setProperty("--app-bg", 'url("' + IMG.tree + '")');
+  document.querySelectorAll("[data-img]").forEach(el => { if (IMG[el.dataset.img]) el.src = IMG[el.dataset.img]; });
+})();
+
+"use strict";
+/* ================= FEELORA · all pages, all themes ================= */
+const $  = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+
+/* ---------- config ---------- */
+const MOODS = {
+  calm:    { label:"Calm",    color:"#87a06f", y:92,  face:"smile"  },
+  joyful:  { label:"Joyful",  color:"#d3a04d", y:56,  face:"grin"   },
+  sad:     { label:"Sad",     color:"#8b7ab8", y:128, face:"frown"  },
+  anxious: { label:"Anxious", color:"#a08cc9", y:148, face:"wobble" },
+  angry:   { label:"Angry",   color:"#c98f8f", y:166, face:"frown"  }
+};
+const EXERCISES = [
+  { id:"ground", icon:IMG.k5, cat:"calm", title:"Grounding with 5 Senses", desc:"Anchor in the present through your senses.", dur:"2 min",
+    steps:["Name 5 things you can see around you.","Then 4 things you can physically feel.","Then 3 you can hear, 2 you can smell, 1 you can taste."] },
+  { id:"breathing", icon:IMG.k7, cat:"focus", title:"Breathing Space", desc:"Slow, guided breaths to settle your body.", dur:"3 min", breathe:true,
+    steps:["Breathe in for 4... hold for 2...","Breathe out for 6, slowly.","Let each breath be a little softer than the last."] },
+  { id:"letout", icon:IMG.k3, cat:"release", title:"Let It Out", desc:"A safe space to express what you feel.", dur:"4 min",
+    steps:["Write or say what's sitting inside right now.","No need to fix it or name it perfectly.","When you're done, take one slow breath and close your eyes."] },
+  { id:"compassion", icon:IMG.k2, cat:"self-compassion", title:"Self-Compassion Break", desc:"Speak to yourself like you'd speak to a friend.", dur:"5 min",
+    steps:["Notice: 'this is a moment of difficulty'.","Remind yourself: 'difficulty is part of being human'.","Offer yourself one kind sentence, as to a friend."] },
+  { id:"relax", icon:IMG.k5, cat:"release", title:"Progressive Relaxation", desc:"Release tension, one muscle group at a time.", dur:"5 min",
+    steps:["Squeeze your fists tightly, then release.","Lift your shoulders to your ears, then let them drop.","Scrunch your face, release. Feel the softness spread."] },
+  { id:"gratitude", icon:IMG.k2, cat:"self-compassion", title:"Gratitude Pause", desc:"Notice one small good thing, on purpose.", dur:"2 min",
+    steps:["Think of one small thing that was okay today.","Picture it clearly for a few breaths.","Let yourself smile, even a tiny one."] }
+];
+const PARTS = [
+  { id:"head",     name:"Head",     sens:"Tight jaw · pressure · foggy thoughts",
+    desc:"<b>Head</b> — a tight jaw, pressure around the temples, or thoughts that feel foggy and slow. Held tension often lives here. Unclenching the tongue from the roof of the mouth helps." },
+  { id:"chest",    name:"Chest",    sens:"Fast heartbeat · heavy chest · shallow breath",
+    desc:"<b>Chest</b> — a quicker or stronger heartbeat, a weight across the chest, or breathing that stays high. Your body preparing, not failing. Slow out-breaths usually help it settle." },
+  { id:"shoulders",name:"Shoulders",sens:"Tension · heaviness · hunched",
+    desc:"<b>Shoulders</b> — tightness, heaviness, or shoulders creeping up toward the ears. Muscles working even when you're resting. Letting them drop is a quiet signal of safety." },
+  { id:"stomach",  name:"Stomach",  sens:"Knots · butterflies · unease",
+    desc:"<b>Stomach</b> — knots, butterflies or a general unease in the belly. The gut is very sensitive to what the mind carries. A sensation, not a verdict." },
+  { id:"hands",    name:"Hands",    sens:"Clammy · fidgety · restless",
+    desc:"<b>Hands</b> — clamminess, tingling, or restlessness that wants to fidget. Energy looking for somewhere to go. Squeezing and releasing slowly gives it one." },
+  { id:"legs",     name:"Legs",     sens:"Heavy · jittery · weak",
+    desc:"<b>Legs</b> — heaviness, jitteriness, or a wobbly feeling. Sometimes the body wants to move, sometimes it wants to rest. Both are okay." }
+];
+const LEARN = {
+  anxiety:{ t:"Anxiety", d:"<b>A feeling of worry, unease, or fear about what might happen.</b> Anxiety is your mind and body preparing for a possible threat — even when no real danger is present. It is an experience, never a character flaw.",
+    ex:["Feeling nervous before a test","Worrying about the future","A racing heart before speaking up"], rel:["Fear","Overwhelm","Stress","Unease"] },
+  stress:{ t:"Stress", d:"<b>The pressure you feel when demands seem bigger than your resources.</b> Stress often builds quietly — through noise, deadlines, or too many people needing things at once. Naming it early makes it lighter.",
+    ex:["Many deadlines at once","Noise and no quiet space","Too many people talking"], rel:["Overwhelm","Tension","Exhaustion","Anxiety"] },
+  selfcare:{ t:"Self-Care", d:"<b>Small, deliberate acts that help your body and mind recover.</b> Self-care is not indulgence — it is maintenance. Tiny and repeated beats big and rare.",
+    ex:["Drinking a glass of water","Stepping away from noise for a while","Going to bed a bit earlier"], rel:["Rest","Comfort","Balance"] },
+  habits:{ t:"Healthy Habits", d:"<b>Routines that quietly support steadier moods.</b> Habits work in the background of your life — you rarely notice them working, only when they're missing.",
+    ex:["Regular sleep and wake times","Short movement breaks","Time outdoors each day"], rel:["Energy","Focus","Calm"] },
+  sadness:{ t:"Sadness", d:"<b>A heavy, low-energy feeling that usually shows up when something mattered and is gone, or went differently than you hoped.</b> Sadness is not weakness — it's the mind marking something as important. It tends to come in waves, not all at once, and it passes more easily when it's allowed to exist.",
+    ex:["Missing someone or something","A plan falling through","Feeling quiet and tired without a clear reason"], rel:["Low energy","Loneliness","Disappointment","Tiredness"] },
+  anger:{ t:"Anger", d:"<b>Heat and pressure in the body — often a sign that a boundary, a fairness, or a hurt needs attention.</b> Anger usually stands guard over something that mattered. The feeling is allowed to be here; what you do next is the choice. Naming what it's guarding often takes the heat down a notch.",
+    ex:["Being interrupted or dismissed","Something feeling unfair","A hurt that was never acknowledged"], rel:["Frustration","Irritation","Stress","Hurt"] },
+  joy:{ t:"Joy", d:"<b>Lightness and energy — smiling without deciding to, wanting to move, share, or create.</b> Joy is easy to skip past, especially when life is busy or heavy. Noticing it on purpose — even tiny joy — makes it last longer and gives it weight for harder days.",
+    ex:["A small thing going right","Laughing with someone","Finishing something that took effort"], rel:["Excitement","Gratitude","Calm","Energy"] },
+  calm:{ t:"Calm", d:"<b>A settled state: no alarms in the body, no racing thoughts.</b> Calm can feel quiet, slow, even a little boring — that's normal, not a problem. It's the easiest feeling to miss precisely because nothing is shouting. Noticing calm on purpose trains the body to find it again on harder days.",
+    ex:["A quiet moment with nothing urgent","Breathing slowly without trying","Feeling “fine” in the good way"], rel:["Rest","Ease","Contentment","Balance"] }
+};
+const TITLES = { home:"Home · Your gentle space", discover:"Discover · Chat with Flora", body:"Body Explorer · What your body might be saying",
+  exercises:"Exercises · Small steps, big difference", journal:"Journal · Write, reflect, grow", history:"History · Patterns, not scores",
+  learn:"Learn · Understand your emotions", settings:"Settings · Make it yours", account:"Account · Your space, your journey" };
+const FLORA = {
+  hurt:["That would sting anyone — being called an 'ice block' hurts twice as much when you're still learning to name what's inside. Her words describe her frustration, not your worth: feelings are real even before they have names. When you're calm, you could tell her 'I do feel things — I just show them differently.' Want to write down what you'd say, or take a breath first? 💜",
+        "Being told you 'don't even feel anything' is one of the most unfair things to hear — especially when feeling is exactly what you're working on. It says more about her day than about you. Nothing to fix this second. Would it help to write your side of it here, so it's out of your head?"],
+  hopeless:["Sometimes the mind whispers 'what's the point' — that's exhaustion talking, not truth. 💜 You don't have to carry this alone: is there one person you could tell today how heavy this is? I'm here too. And if it ever feels too heavy to hold, please tell someone you trust — you deserve real support, not just coping."],
+  conflict:["Fights with someone close can leave your chest buzzing for hours — that's a normal body response, not you being 'too sensitive'. Nothing to fix this second: some water, a slower breath, maybe a few minutes away from the room. Later, 'I felt X when Y' lands better than blame. Would writing your side here first help, so it's out of your head?",
+            "Ouch — conflict with family cuts deep, and it's okay that it's still sitting with you. First take care of the body: unclench the jaw, drop the shoulders, one slow breath. Then, when ready, try hearing her words as stress leaking out, not as a verdict on you. Want to draft what you'd want to say, or would a grounding exercise help more right now?"],
+  numb:["Not knowing is an answer too — honestly, it's the most common starting point here. Try a slow scan: jaw, shoulders, chest, stomach. Whatever you notice is data, not a verdict. The Body Explorer was built exactly for this. Want to try it together, or keep talking? 🌸",
+        "'I don't know what I feel' is allowed — no pressure to produce a name. Sometimes sensations are easier than words: warm, tight, heavy, buzzy. If one of those fits, tell me and we'll go from there. Or we can just sit quietly for a bit."],
+  exam:["Deadlines and tests pile pressure on before you notice. One anchor helps: pick the single smallest next step — one page, one paragraph — and let the rest wait its turn. Want a 2-minute Breathing Space before you start, or shall we untangle the thoughts first?",
+        "Study pressure is real, and 'I should be doing more' usually makes it heavier, not faster. Try this: 25 minutes on one thing, then a real 5-minute break. Progress counts even when it's small. What's the one subject that's loudest right now?"],
+  lonely:["Feeling alone is heavy — and it doesn't mean nobody cares, even when it whispers that. 💜 One small contact counts today: a message to someone, sitting near people, even writing it here counts for right now. What would 'a little less alone' look like for you today?"],
+  tired:["Tired days deserve gentle treatment — nothing to fix right now. If you can, lower the bar on purpose today: water, a slower pace, earlier rest. Want a short calming exercise, or just to rest here a bit?"],
+  anxious:["Anxious moments are your body trying to protect you — it's an alarm, not a prediction. Slowing the out-breath usually turns the volume down. Want to do a Breathing Space together, or tell me a bit more first?",
+           "Thank you for telling me. You don't have to name it perfectly — 'anxious-ish' counts. Sometimes naming where you feel it (chest, stomach, shoulders) helps more than finding the right word."],
+  sad:["I'm really glad you said that out loud. 🌧 Sadness is allowed to be here — it usually means something mattered. Would telling me a little more feel okay, or would a gentle exercise help more?"],
+  angry:["Anger usually stands guard over something that mattered — a boundary, fairness, a hurt. It's allowed to be here. Would you like to let some of it out in the Journal, or breathe through it first?"],
+  joy:["That's lovely to hear! ✨ Let's note this bright moment — they're worth remembering for the heavier days. What made it good, even in one word?"],
+  default:["I'm listening — take your time. You can tell me what happened, how your body feels, or just say 'not sure'. 💜","However unclear it feels right now, noticing it already counts. Would a small exercise feel helpful, or shall we keep talking?","I can't tell you what you feel — only you know that — but I can stay here while you find words that fit. What's the loudest thing right now: a thought, a body feeling, or something that happened?"]
+};
+let floraIdx = 0;
+const THUMBS = { jt1:IMG.k12, jt2:IMG.k9, jt3:IMG.k11 };
+const QUESTS = [
+  "Notice one sensation in your body — no need to explain it.",
+  "Drink a glass of water slowly, like it's a small ceremony.",
+  "Name one tiny good moment from today, even a really small one.",
+  "Try a 2-minute Breathing Space — your lungs will thank you.",
+  "Write one line in the Journal. “I'm not sure” counts.",
+  "Unclench your jaw, drop your shoulders, take one slow breath.",
+  "Step outside or open a window — let some air touch your face.",
+  "Put a hand on your chest and feel it rise and fall three times.",
+  "Send one kind message to someone — or to yourself.",
+  "Stretch for thirty seconds. Wiggling counts."
+];
+const PROMPTS = [
+  "Today's seed: what took the most energy from you today?",
+  "Today's seed: what was one moment that felt even slightly okay?",
+  "Today's seed: if your body could say one sentence today, what would it say?",
+  "Today's seed: what are you carrying right now that you could set down?",
+  "Today's seed: what would 'enough' look like today?",
+  "Today's seed: who or what felt safe today?",
+  "Today's seed: what do you need more of tomorrow?"
+];
+function dayOfYear(){ const n = new Date(); return Math.floor((n - new Date(n.getFullYear(),0,0)) / 864e5); }
+const todayQuest = () => QUESTS[dayOfYear() % QUESTS.length];
+const todayPrompt = () => PROMPTS[dayOfYear() % PROMPTS.length];
+
+/* ---------- state ---------- */
+const KEY = "feelora_v2";
+const dkey = d => { const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+function loadState(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
+  const today = new Date();
+  s.moods = s.moods || {};
+  const seeds = ["joyful","calm","sad","anxious","calm","joyful"];
+  for (let i = 6; i >= 1; i--){
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    if (!s.moods[dkey(d)]) s.moods[dkey(d)] = seeds[6 - i];
+  }
+  s.journal = s.journal || [
+    { id:"s1", ts:Date.now()-2*36e5, mood:"calm", title:"Today, I felt calm...", text:"A quiet day, with many little joys. Not every moment needs a name.", thumb:"jt1" },
+    { id:"s2", ts:Date.now()-26*36e5, mood:"anxious", title:"A bit anxious today...", text:"Too many voices at once. I stepped outside for two minutes and it helped a little.", thumb:"jt2" },
+    { id:"s3", ts:Date.now()-50*36e5, mood:"joyful", title:"Grateful for...", text:"The cat that sat with me this morning, like it knew.", thumb:"jt3" }
+  ];
+  s.exLog = s.exLog || []; s.exStarted = s.exStarted || 0;
+  s.streak = s.streak || 0; s.lastCheckIn = s.lastCheckIn || null;
+  s.questsDone = s.questsDone || []; s.lastNudge = s.lastNudge || null;
+  s.theme = s.theme || "light"; s.ts = s.ts || "m";
+  s.reduceAnim = !!s.reduceAnim; s.notif = !!s.notif; s.insights = s.insights !== false;
+  s.name = s.name || ""; s.email = s.email || ""; s.photo = s.photo || null;
+  return s;
+}
+let state = loadState();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+
+let toastTimer;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3400);
+}
+function ago(ts){
+  const m = Math.round((Date.now()-ts)/6e4);
+  if (m < 60) return `${m||1}m ago`;
+  if (m < 1440) return `${Math.round(m/60)}h ago`;
+  return `${Math.round(m/1440)}d ago`;
+}
+function fmtDate(ts){
+  return new Date(ts).toLocaleDateString(undefined, { month:"short", day:"numeric" });
+}
+function moodTile(m){
+  if (MOODS[m]) return `<span class="rj-tile" style="background:${MOODS[m].color}">${MOODS[m].label[0]}</span>`;
+  return `<span class="rj-tile" style="background:var(--ink-faint)">?</span>`;
+}
+
+/* ---------- theme / prefs ---------- */
+function applyPrefs(){
+  document.body.dataset.theme = state.theme;
+  document.documentElement.dataset.ts = state.ts;
+  document.body.classList.toggle("no-anim", state.reduceAnim);
+  $$("#themeRow .theme-opt").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === state.theme)));
+  $$("#tsRow .aa").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ts === state.ts)));
+  $("#animSwitch").setAttribute("aria-checked", String(state.reduceAnim));
+  $("#notifSwitch").setAttribute("aria-checked", String(state.notif));
+  $("#insSwitch").setAttribute("aria-checked", String(state.insights));
+}
+$$("#themeRow .theme-opt").forEach(b => b.addEventListener("click", () => {
+  state.theme = b.dataset.theme; save(); applyPrefs(); toast(`Theme: ${b.querySelector("b").textContent}`); }));
+$$("#tsRow .aa").forEach(b => b.addEventListener("click", () => { state.ts = b.dataset.ts; save(); applyPrefs(); }));
+$("#animSwitch").addEventListener("click", () => { state.reduceAnim = !state.reduceAnim; save(); applyPrefs(); makePetals(); });
+$("#notifSwitch").addEventListener("click", () => { state.notif = !state.notif; save(); applyPrefs(); });
+$("#insSwitch").addEventListener("click", () => { state.insights = !state.insights; save(); applyPrefs(); });
+$("#eraseBtn").addEventListener("click", () => {
+  localStorage.removeItem(KEY); toast("Everything erased from this browser. Starting fresh. 🌱");
+  setTimeout(() => location.reload(), 1200);
+});
+
+/* ---------- navigation ---------- */
+function go(page, tab){
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + page));
+  $$("#mainNav button").forEach(b => {
+    const on = b.dataset.page === page;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  $("#topTitle").textContent = TITLES[page] || "";
+  $("#sidebar").classList.remove("open");
+  window.scrollTo({ top:0, behavior:"smooth" });
+  if (page === "history"){ renderHistory(); if (tab) activateHistTab(tab); }
+  if (page === "journal") renderJournal();
+  if (page === "home") renderHomeBits();
+}
+function activateHistTab(tab){
+  $$("#hsTabs button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.tab === tab)));
+  $$(".hs-panel").forEach(p => p.classList.toggle("active", p.id === "hs-" + tab));
+}
+$("#mainNav").addEventListener("click", e => { const b = e.target.closest("button[data-page]"); if (b) go(b.dataset.page); });
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]");
+  if (!g) return;
+  go(g.dataset.goto, g.dataset.tab);
+  if (g.dataset.topic && g.dataset.goto === "learn") renderLearn(g.dataset.topic);  /* open the exact emotion, not the default */
+});
+$("#burger").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$("#gearBtn").addEventListener("click", () => go("settings"));
+$("#avatarBtn").addEventListener("click", () => go("account"));
+$("#speakBtn").addEventListener("click", () => { go("discover"); openVoice(); });
+$("#micBtn").addEventListener("click", openVoice);
+
+/* ---------- home refresh ---------- */
+function renderHomeBits(){ renderJournal(); renderProgress(); renderCharts(); renderInsights(); renderQuest(); }
+
+/* ---------- daily quest & streak ---------- */
+function bumpStreak(){
+  const t = dkey(new Date());
+  if (state.lastCheckIn === t) return;
+  const y = new Date(); y.setDate(y.getDate()-1);
+  state.streak = state.lastCheckIn === dkey(y) ? (state.streak || 0) + 1 : 1;
+  state.lastCheckIn = t; save();
+}
+function renderQuest(){
+  $("#streakChip").textContent = `✦ ${state.streak || 0}-day streak`;
+  const done = state.questsDone.includes(dkey(new Date()));
+  $("#questBody").innerHTML = done
+    ? `<div class="quest-done"><svg><use href="#i-check"/></svg><span><b>${todayQuest()}</b><br>Done for today — see you tomorrow. &hearts;</span></div>`
+    : `<div class="quest-text">${todayQuest()}</div>
+       <button class="save-btn" id="questBtn" style="padding:9px 20px;font-size:.8rem"><svg><use href="#i-check"/></svg>Done for today</button>`;
+  const btn = $("#questBtn");
+  if (btn) btn.addEventListener("click", () => {
+    state.questsDone.push(dkey(new Date())); save(); renderQuest();
+    toast("Quest complete — gentle streak going. ✦");
+  });
+}
+
+/* ---------- mood check-in ---------- */
+let todayKey, todayMood = null;
+const MOOD_INFO = {
+  calm:   { img:IMG.k5,    text:"<b>Calm</b> — a settled state: no alarms in the body, no racing thoughts. It can feel quiet, slow, even a little boring — that's normal, not a problem." },
+  sad:    { img:IMG.k3,     text:"<b>Sad</b> — a heavy, low-energy feeling. It often shows up when something mattered and is gone, or went differently than you hoped. Tiredness, tears, wanting quiet — all normal." },
+  anxious:{ img:IMG.k7, text:"<b>Anxious</b> — the body preparing for a possible threat: faster heartbeat, tight chest, “what if” thoughts. An alarm, not a prediction — usually louder than the real danger." },
+  angry:  { img:IMG.k4,   text:"<b>Angry</b> — heat and pressure: clenched jaw, hot face, restless energy. It usually stands guard over something that mattered — a boundary, fairness, or a hurt." },
+  joyful: { img:IMG.k2,  text:"<b>Joyful</b> — lightness and energy: smiling without deciding to, wanting to move or share. Easy to skip past — noticing it on purpose makes it last." },
+  unsure: { img:null,               text:"<b>Not sure</b> — a real state, not a failure. With alexithymia it's the most common starting point. Sensations are easier to spot than emotions: try the <b>Body Explorer</b> — or just be here." }
+};
+/* which Learn topic each mood opens — every emotion has a matching page */
+const MOOD_LEARN = { calm:"calm", sad:"sadness", anxious:"anxiety", angry:"anger", joyful:"joy" };
+function renderMoodInfo(id){
+  const el = $("#moodInfo"), info = MOOD_INFO[id];
+  if (!info){ el.className = "mood-info"; el.innerHTML = ""; return; }
+  el.className = "mood-info show";
+  const topic = MOOD_LEARN[id];
+  el.innerHTML = (info.img ? `<span class="mi-ico"><img src="${info.img}" alt=""></span>` : "") +
+    `<span>${info.text}</span>
+     <button class="link-btn" data-goto="${id === "unsure" ? "body" : "learn"}" ${topic ? `data-topic="${topic}"` : ""}>${id === "unsure" ? "Body Explorer" : "Read in Learn"} <svg width="13" height="13"><use href="#i-arrow"/></svg></button>`;
+}
+function initMood(){
+  todayKey = dkey(new Date());
+  todayMood = state.moods[todayKey] || null;
+  $$(".mood").forEach(m => m.setAttribute("aria-pressed", String(m.dataset.mood === todayMood)));
+  $("#todayTag").textContent = todayMood ? "checked in today ♡" : "today is open ✦";
+  renderMoodInfo(todayMood);
+}
+$$(".mood").forEach(chip => chip.addEventListener("click", () => {
+  todayMood = chip.dataset.mood;
+  state.moods[todayKey] = todayMood; save();
+  bumpStreak(); initMood(); renderCharts(); renderInsights(); renderProgress(); renderQuest();
+  toast(`Noted — ${MOODS[todayMood].label.toLowerCase()} today. ${state.streak > 1 ? `Day ${state.streak} of noticing. ✦` : "Thank you for checking in 💜"}`);
+}));
+$("#unsureBtn").addEventListener("click", () => renderMoodInfo("unsure"));
+
+/* ---------- charts ---------- */
+function facePath(kind, cx, cy, r){
+  const ey = cy - r*0.25, ex = r*0.42, mw = r*0.5;
+  const eyes = `<circle cx="${cx-ex}" cy="${ey}" r="${r*0.11}" fill="#fff"/><circle cx="${cx+ex}" cy="${ey}" r="${r*0.11}" fill="#fff"/>`;
+  let mouth;
+  if (kind === "frown")      mouth = `<path d="M${cx-mw} ${cy+r*0.42} q${mw} ${-r*0.34} ${2*mw} 0" stroke="#fff" fill="none" stroke-width="${r*0.13}" stroke-linecap="round"/>`;
+  else if (kind === "grin")  mouth = `<path d="M${cx-mw} ${cy+r*0.22} q${mw} ${r*0.5} ${2*mw} 0" fill="#fff"/>`;
+  else if (kind === "wobble")mouth = `<path d="M${cx-mw} ${cy+r*0.38} q${mw/2} ${-r*0.18} ${mw} 0 q${mw/2} ${r*0.18} ${mw} 0" stroke="#fff" fill="none" stroke-width="${r*0.13}" stroke-linecap="round"/>`;
+  else                       mouth = `<path d="M${cx-mw} ${cy+r*0.3} q${mw} ${r*0.3} ${2*mw} 0" stroke="#fff" fill="none" stroke-width="${r*0.13}" stroke-linecap="round"/>`;
+  return eyes + mouth;
+}
+function renderChartInto(svgSel, daysSel){
+  const svg = $(svgSel), now = new Date(), days = [];
+  for (let i = 6; i >= 0; i--){ const d = new Date(now); d.setDate(d.getDate()-i); days.push(d); }
+  const names = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  if (daysSel) $(daysSel).innerHTML = days.map(d => `<span>${names[(d.getDay()+6)%7]}</span>`).join("");
+  const X0 = 46, STEP = 78, R = 13;
+  const pts = days.map((d, i) => {
+    const m = state.moods[dkey(d)];
+    return { x: X0 + i*STEP, y: m ? MOODS[m].y : 112, m, today: i === 6 };
+  });
+  let inner = `<polyline points="${pts.filter(p=>p.m).map(p=>p.x+","+p.y).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round" opacity=".7"/>`;
+  pts.forEach(p => {
+    if (p.m){
+      inner += `<g><circle cx="${p.x}" cy="${p.y}" r="${R}" fill="${MOODS[p.m].color}" stroke="var(--card)" stroke-width="2.5"/>${facePath(MOODS[p.m].face, p.x, p.y, R)}<title>${MOODS[p.m].label}</title></g>`;
+    } else {
+      inner += `<g><circle cx="${p.x}" cy="${p.y}" r="${R}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 4"/><title>Check in on Home to fill today</title></g>`;
+    }
+  });
+  svg.innerHTML = inner;
+}
+function renderCharts(){ renderChartInto("#weekChart","#chartDays"); renderChartInto("#histChart","#histDays"); }
+function weekCounts(){
+  const now = new Date(), c = {};
+  for (let i = 0; i < 7; i++){ const d = new Date(now); d.setDate(d.getDate()-i);
+    const m = state.moods[dkey(d)]; if (m) c[m] = (c[m]||0)+1; }
+  return c;
+}
+function renderInsights(){
+  let txt;
+  if (!state.insights) txt = "Insight notes are off in Settings. You can turn them back on any time.";
+  else if (!todayMood) txt = "Your day is still open — check in above and this will grow with you. &hearts;";
+  else txt = { calm:"You've felt <b>calmer</b> than last week! Gentle days are adding up. &hearts;",
+    joyful:"A <b>bright</b> moment today. We'll remember it for the heavier ones. &hearts;",
+    sad:"Some <b>heavy</b> days this week. Being gentle with yourself counts, too. &hearts;",
+    anxious:"A few <b>unsettled</b> days lately — a small Breathing Space might feel nice. No rush.",
+    angry:"Some <b>friction</b> showed up this week. It's allowed to be here." }[todayMood];
+  $("#insightText").innerHTML = txt;
+  $("#histInsight").innerHTML = txt;
+}
+
+/* ---------- progress ---------- */
+function renderProgress(){
+  const c = weekCounts(), days = Object.keys(c).length;
+  const pct = Math.round(days/7*100);
+  $("#pct").textContent = pct + "%";
+  $("#ringVal").style.strokeDashoffset = (301.6*(1-pct/100)).toFixed(1);
+  $("#statJournal").textContent = state.journal.length;
+  $("#statEx").textContent = state.exStarted;
+  $("#statDone").textContent = state.exLog.length;
+}
+
+/* ---------- journal ---------- */
+function renderJournal(){
+  const list = $("#journalList"), home = $("#homeRecent");
+  const rows = state.journal.map(j => {
+    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
+    return `<div class="rj">${thumb}<div style="min-width:0;flex:1">
+      <div class="rj-t">${j.title}</div><div class="rj-s">${j.text}</div><div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div>
+      <button class="rj-del" data-del="${j.id}" aria-label="Delete entry"><svg><use href="#i-x"/></svg></button></div>`;
+  }).join("");
+  list.innerHTML = rows || `<div class="hs-empty">No entries yet — the first one is yours, whenever you like.</div>`;
+  home.innerHTML = state.journal.slice(0,3).map(j => {
+    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
+    return `<div class="rj">${thumb}<div style="min-width:0"><div class="rj-t">${j.title}</div>
+      <div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div></div>`;
+  }).join("") || `<div class="hs-empty">No entries yet.</div>`;
+}
+document.addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del){ state.journal = state.journal.filter(j => j.id !== del.dataset.del); save();
+    renderJournal(); renderProgress(); toast("Entry deleted — it's gone, completely."); }
+});
+let jrMood = null;
+$$("#jrMoods .jm").forEach(b => b.addEventListener("click", () => {
+  jrMood = b.dataset.mood;
+  $$("#jrMoods .jm").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}));
+$("#jrSave").addEventListener("click", () => {
+  const text = $("#jrText").value.trim();
+  if (!text){ toast("Write a few words first — even 'not sure' is a real entry."); return; }
+  const title = text.length > 34 ? text.slice(0, 34).trim() + "…" : text;
+  state.journal.unshift({ id:"j"+Date.now(), ts:Date.now(), mood: jrMood || "unsure", title, text });
+  save(); $("#jrText").value = ""; jrMood = null;
+  $$("#jrMoods .jm").forEach(x => x.setAttribute("aria-pressed","false"));
+  renderJournal(); renderProgress();
+  toast("Saved — only because you chose to. &hearts;");
+});
+
+/* ---------- exercises ---------- */
+function exCard(x, home){
+  return `<div class="ex-card"><span class="ex-ico"><img src="${x.icon}" alt=""></span>
+    <h4>${x.title}</h4><p>${x.desc}</p>
+    <div class="ex-foot"><span class="dur"><svg><use href="#i-timer"/></svg>${x.dur}</span>
+    <button class="start-btn" data-ex="${x.id}">Start <svg><use href="#i-arrow"/></svg></button></div></div>`;
+}
+function renderExGrids(){
+  $("#exGridHome").innerHTML = EXERCISES.slice(0,4).map(x => exCard(x, true)).join("");
+  renderExGrid("all");
+}
+function renderExGrid(cat){
+  const list = cat === "all" ? EXERCISES : EXERCISES.filter(x => x.cat === cat);
+  $("#exGrid").innerHTML = list.map(x => exCard(x)).join("") || `<div class="hs-empty">Nothing in this filter yet.</div>`;
+}
+$$("#exFilters .fchip").forEach(b => b.addEventListener("click", () => {
+  $$("#exFilters .fchip").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderExGrid(b.dataset.cat);
+}));
+
+/* guided modal player */
+let curEx = null, curStep = 0;
+function openExercise(id){
+  curEx = EXERCISES.find(x => x.id === id); if (!curEx) return;
+  curStep = 0;
+  $("#exKick").textContent = `${curEx.dur} · gentle pace`;
+  $("#exTitle").textContent = curEx.title;
+  $("#exDesc").textContent = curEx.desc;
+  $("#breathRing").style.display = curEx.breathe ? "flex" : "none";
+  $("#exSteps").innerHTML = `<li>${curEx.steps[0]}</li>`;
+  $("#stepInd").style.display = "block";
+  $("#exPrev").style.display = "none";
+  $("#exNext").textContent = curEx.steps.length > 1 ? "Next" : "Finish";
+  $("#overlay").classList.add("open");
+  $("#exClose").focus();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ex]"); if (b) openExercise(b.dataset.ex);
+});
+function stepNav(dir){
+  if (!curEx) return;
+  curStep = Math.min(curEx.steps.length, Math.max(0, curStep + dir));
+  if (curStep >= curEx.steps.length){
+    state.exLog.push({ id:"e"+Date.now(), name: curEx.title, ts: Date.now() }); save();
+    renderProgress();
+    $("#overlay").classList.remove("open");
+    toast(`${curEx.title} complete 🌟 One gentle step at a time.`);
+    return;
+  }
+  $("#exSteps").innerHTML = curEx.steps.slice(0, curStep+1).map(s => `<li>${s}</li>`).join("");
+  $("#stepInd").textContent = `step ${curStep+1} of ${curEx.steps.length}`;
+  $("#exPrev").style.display = curStep > 0 ? "inline-block" : "none";
+  $("#exNext").textContent = curStep === curEx.steps.length-1 ? "Finish" : "Next";
+}
+$("#exNext").addEventListener("click", () => stepNav(1));
+$("#exPrev").addEventListener("click", () => stepNav(-1));
+$("#exClose").addEventListener("click", () => { $("#overlay").classList.remove("open");
+  if (curEx){ state.exStarted += 1; save(); renderProgress(); curEx = null; } });
+$("#overlay").addEventListener("click", e => { if (e.target === e.currentTarget) $("#exClose").click(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("#voiceOverlay").classList.contains("open")) closeVoice(); else $("#exClose").click();
+});
+
+/* ---------- chat with Flora ---------- */
+let agentMode = false;          // true when server + Gemini agent is reachable
+const chatHistory = [];         // {role:'user'|'flora', text} for the agent
+function floraReply(text){
+  const t = text.toLowerCase();
+  const pick = a => a[Math.floor(Math.random()*a.length)];
+  if (/^\s*(hi+|hello+|hey+|salam|assalam[ou]?alaikum|yo|good (morning|evening|afternoon))\b/.test(t) || t === "hi")
+    return "Hi! I'm Flora 🌸 It's good to see you. How are you feeling right now — or is that a hard question today? Either answer is fine.";
+  if (/thank|shukriya|thx/.test(t)) return "Any time. 💜 I'm here whenever you want to talk, explore, or just be.";
+  if (/^(ok|okay|cool|nice|same|nm)\b/.test(t)) return pick(FLORA.default);
+  /* situation-aware first — most specific topics win */
+  if (/ice block|iceberg|cold[- ]?heart|like a robot|you (don'?t|do not) (even )?feel|called me|makes? fun|mock|insult|stupid|idiot|useless/.test(t)) return pick(FLORA.hurt);
+  if (/what'?s the point|no point|why bother|give up|hopeless|worthless|pointless|hate my ?self|life is pointless/.test(t)) return pick(FLORA.hopeless);
+  if (/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|shout|slam|argument/.test(t)) return pick(FLORA.conflict);
+  if (/don'?t know (what|how).*(feel|feeling)|no idea what|not sure what i feel|feel nothing|feeling nothing|numb|empty|can'?t feel|don'?t feel anything|blank inside|no feelings/.test(t)) return pick(FLORA.numb);
+  if (/exam|test|quiz|homework|assignment|deadline|study|studying|uni|university|college|semester|grades|marks|result/.test(t)) return pick(FLORA.exam);
+  if (/lonely|alone|no one|nobody|left out|isolated|no friends/.test(t)) return pick(FLORA.lonely);
+  if (/tired|exhaust|sleepy|drain|no energy/.test(t)) return pick(FLORA.tired);
+  if (/anx|nervous|worri|panic|overwhelm|stress/.test(t)) return pick(FLORA.anxious);
+  if (/sad|down|cry|blue|depress/.test(t)) return pick(FLORA.sad);
+  if (/angry|mad at|frustrat|annoy|furious|rage/.test(t)) return pick(FLORA.angry);
+  if (/good|great|happy|calm|better|joy|excited|proud/.test(t)) return pick(FLORA.joy);
+  if (/breath/.test(t)) return "Let's breathe together. 💜 I'm opening the Breathing Space for you.";
+  return pick(FLORA.default);
+}
+function addMsg(text, me){
+  const div = document.createElement("div");
+  div.className = "msg " + (me ? "me" : "fl");
+  div.innerHTML = (me ? "" : `<img src="${IMG.k1}" alt="">`) + `<div class="bubble"></div>`;
+  div.querySelector(".bubble").textContent = text;
+  const sc = $("#chatScroll"); sc.appendChild(div); sc.scrollTop = sc.scrollHeight;
+  return div;
+}
+async function askAgent(){
+  const res = await fetch("/api/chat", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ history: chatHistory.slice(-10) })
+  });
+  if (!res.ok) throw new Error("agent " + res.status);
+  const data = await res.json();
+  return (data.reply || "").trim() || "I'm here with you. 💜";
+}
+async function sendChat(){
+  const inp = $("#chatInput"), text = inp.value.trim();
+  if (!text || sendChat.busy) return;
+  addMsg(text, true); inp.value = "";
+  chatHistory.push({ role:"user", text });
+  if (/breathing exercise/i.test(text) && /try|open|start|do/.test(text.toLowerCase())){
+    setTimeout(() => openExercise("breathing"), 700);
+  }
+  if (agentMode){
+    sendChat.busy = true;
+    const typing = addMsg("Flora is thinking…", false);
+    typing.querySelector(".bubble").style.opacity = ".6";
+    try{
+      const reply = await askAgent();
+      typing.querySelector(".bubble").style.opacity = "";
+      typing.querySelector(".bubble").textContent = reply;
+      chatHistory.push({ role:"flora", text: reply });
+    } catch(e){
+      agentMode = false;
+      typing.querySelector(".bubble").textContent = "My agent brain couldn't be reached just now (server: check GEMINI_API_KEY / billing). I'll chat in gentle demo mode until it's back. 💜";
+      const reply = floraReply(chatHistory[chatHistory.length-1].text);
+      setTimeout(() => { addMsg(reply, false); chatHistory.push({ role:"flora", text: reply }); }, 600);
+    }
+    sendChat.busy = false;
+    const sc = $("#chatScroll"); sc.scrollTop = sc.scrollHeight;
+    return;
+  }
+  setTimeout(() => {
+    const reply = floraReply(text);
+    addMsg(reply, false);
+    chatHistory.push({ role:"flora", text: reply });
+    if (/Let's breathe together/.test(reply)) setTimeout(() => openExercise("breathing"), 900);
+  }, 650);
+}
+async function initAgent(){
+  try{
+    const res = await fetch("/api/health", { signal: AbortSignal.timeout(3500) });
+    const data = await res.json();
+    if (data.agent && data.key){
+      agentMode = true;
+      $(".chat-note").innerHTML = "🟢 Connected to <b>Flora's real agent</b> (Gemini · server-side · key never exposed). Your reflections are never stored.";
+    } else if (data.agent && (data.keyError === "billing" || data.keyError === "region-billing")){
+      agentMode = false;
+      $(".chat-note").innerHTML = "🟡 Agent server reached — but Gemini's free tier isn't available for this region/project. <b>Enable billing on the project</b> (the Buildathon's Google Cloud credits do exactly this) or deploy the server to Cloud Run. Gentle demo mode until then.";
+    } else if (data.agent){
+      agentMode = false;
+      $(".chat-note").innerHTML = "🟡 Agent server reached, but the Gemini key isn't working yet (" + (data.keyError || "no key found in .env.local") + "). Gentle demo mode until then.";
+    } else {
+      agentMode = false;
+    }
+  } catch(e){
+    agentMode = false;   /* opened as a plain file / no server → silent demo mode */
+  }
+}
+$("#sendBtn").addEventListener("click", sendChat);
+$("#chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+$$("#chatSugg .sugg").forEach(b => b.addEventListener("click", () => {
+  $("#chatInput").value = b.dataset.say; sendChat();
+}));
+$("#modeText").addEventListener("click", () => { $("#modeText").setAttribute("aria-pressed","true"); $("#modeVoice").setAttribute("aria-pressed","false"); });
+$("#modeVoice").addEventListener("click", () => { $("#modeVoice").setAttribute("aria-pressed","true"); $("#modeText").setAttribute("aria-pressed","false"); openVoice(); });
+
+/* ---------- voice input · transcript-first (Phase 4) ---------- */
+/* PRD rule: the agent only ever receives the reviewed TEXT — never audio, never tone. */
+let recog = null, voiceWanted = false, voiceErr = false, voiceEdited = false, voiceRestarts = 0;
+function voiceMsg(html){ $("#voiceStatus").innerHTML = html; }
+async function openVoice(){
+  $("#voiceOverlay").classList.add("open");
+  $("#voiceText").value = "";
+  voiceEdited = false;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    voiceMsg("This browser can't transcribe speech — <b>Chrome, Edge and Safari can</b>. You can type your words below instead, then send. 💜");
+    return;
+  }
+  if (location.protocol === "file:"){
+    voiceMsg("Voice needs a served page: run <b>node server.mjs</b> and open <b>http://localhost:8787</b> — microphones are blocked on file:// pages. Typing below works right now. 💜");
+    return;
+  }
+  if (!window.isSecureContext){
+    voiceMsg("Voice needs a secure page (https or localhost). Open the app on <b>localhost:8787</b> or its deployed https address — or type below for now. 💜");
+    return;
+  }
+  voiceMsg("Checking microphone…");
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });  /* real diagnosis instead of Chrome's vague "not-allowed" */
+    stream.getTracks().forEach(t => t.stop());
+  } catch(err){
+    const n = (err && err.name) || "UnknownError";
+    voiceMsg(
+      n === "NotAllowedError" || n === "PermissionDeniedError" ?
+      "The microphone is blocked for this page. In Chrome, click the <b>lock / mic icon in the address bar</b> → Microphone → Allow → reload the page. (Windows: Settings → Privacy → Microphone → allow desktop apps.) Typing below always works. 💜" :
+      n === "NotFoundError" || n === "DevicesNotFoundError" ?
+      "No microphone was found on this device — typing below works perfectly. 💜" :
+      n === "NotReadableError" ?
+      "Your microphone seems busy or muted at the system level — close other voice apps (or unmute it) and press <b>Listen again</b>. Typing below always works. 💜" :
+      "The microphone couldn't start (" + n + "). Typing below always works. 💜");
+    return;
+  }
+  startRecog();
+}
+function startRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  try{ if (recog) recog.abort(); } catch(e){}
+  recog = new SR();
+  recog.lang = (navigator.language || "en-US").indexOf("en") === 0 ? navigator.language : "en-US";
+  recog.interimResults = true;
+  recog.continuous = true;
+  let finals = "";
+  voiceErr = false; voiceWanted = true; voiceRestarts = 0;
+  voiceMsg("<span class='v-live'></span>Listening… speak freely. Say as much or as little as you like.");
+  recog.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finals += t + " "; else interim += t;
+    }
+    if (voiceEdited) return;   /* you own the text now — I stop writing over it */
+    $("#voiceText").value = (finals + interim).trim();
+  };
+  recog.onerror = ev => {
+    voiceErr = true; recog = null;
+    if (ev.error === "no-speech")
+      voiceMsg("I didn't catch any words — check the mic isn't muted, get a bit closer, then press <b>Listen again</b>. Or type below. 💜");
+    else if (ev.error === "network")
+      voiceMsg("Chrome transcribes through Google's speech service and the connection hiccuped. Check your internet and press <b>Listen again</b> — or type below. 💜");
+    else if (ev.error === "not-allowed" || ev.error === "service-not-allowed")
+      voiceMsg("The speech service is blocked for this page — check the mic icon in the address bar (Allow), then reload. Typing below always works. 💜");
+    else if (ev.error === "language-not-supported")
+      voiceMsg("This browser doesn't support that speech language — typing below works everywhere. 💜");
+    else
+      voiceMsg("Listening stopped (" + ev.error + ") — your words stay below: edit or send them, or press <b>Listen again</b>.");
+  };
+  recog.onend = () => {
+    if (voiceEdited) return;
+    if (voiceWanted && recog && !voiceErr && voiceRestarts < 20){  /* Chrome ends after long pauses — pick up seamlessly */
+      voiceRestarts++;
+      setTimeout(() => { if (voiceWanted && recog && !voiceErr){ try{ recog.start(); } catch(e){} } }, 300);
+    } else if (voiceWanted && !voiceErr){
+      voiceMsg("Paused. Edit your words if you like, then send — only the text goes to Flora.");
+    }
+  };
+  try{ recog.start(); } catch(e){ voiceMsg("Voice couldn't start — typing below works just as well. 💜"); }
+}
+function closeVoice(){
+  voiceWanted = false;
+  try { if (recog) recog.abort(); } catch(e){}
+  recog = null;
+  $("#voiceOverlay").classList.remove("open");
+  $("#modeText").setAttribute("aria-pressed","true"); $("#modeVoice").setAttribute("aria-pressed","false");
+}
+$("#voiceText").addEventListener("input", () => {
+  if (!voiceEdited && voiceWanted && recog){
+    voiceEdited = true;
+    voiceMsg("You edited the text — I'll stop writing over it. It's yours now; send it when ready. 💜");
+    try{ recog.stop(); } catch(e){}
+  }
+});
+$("#voiceCancel").addEventListener("click", closeVoice);
+$("#voiceOverlay").addEventListener("click", e => { if (e.target === e.currentTarget) closeVoice(); });
+$("#voiceRetry").addEventListener("click", () => { closeVoice(); openVoice(); });
+$("#voiceSend").addEventListener("click", () => {
+  const text = $("#voiceText").value.trim();
+  if (!text){ toast("Nothing to send yet — say or type a few words first. 💜"); return; }
+  closeVoice();
+  go("discover");
+  $("#chatInput").value = text;
+  sendChat();
+});
+
+/* ---------- body explorer ---------- */
+function renderBodyParts(){
+  $("#partRows").innerHTML = PARTS.map(p =>
+    `<button class="be-pill" data-part="${p.id}" aria-pressed="false">${p.name}<svg><use href="#i-arrow"/></svg></button>`).join("");
+}
+function pickPart(id){
+  const p = PARTS.find(v => v.id === id); if (!p) return;
+  $$(".be-pill").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.part === id)));
+  $$(".be-dot").forEach(d => { const on = d.dataset.part === id;
+    d.setAttribute("r", on ? "6.5" : "4.5"); d.setAttribute("opacity", on ? "1" : ".55"); });
+  $("#beDesc").innerHTML = `${p.desc}<br><span style="color:var(--ink-faint);font-size:.72rem">${p.sens}</span>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-part]");
+  if (b && b.classList.contains("be-pill")) pickPart(b.dataset.part);
+});
+$$(".be-dot").forEach(d => d.addEventListener("click", () => pickPart(d.dataset.part)));
+
+/* ---------- history ---------- */
+function renderHistory(){
+  renderCharts(); renderInsights();
+  const c = weekCounts();
+  const top = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  $("#topChips").innerHTML = top.map(([m,n]) =>
+    `<span class="tchip" style="background:${MOODS[m].color}">${MOODS[m].label} · ${n}×</span>`).join("")
+    || `<span class="hs-empty">No check-ins yet this week.</span>`;
+  $("#hsExList").innerHTML = state.exLog.length ? state.exLog.map(e =>
+    `<div class="rj"><span class="rj-tile" style="background:var(--accent)"><svg style="width:22px;height:22px;color:#fff"><use href="#i-check"/></svg></span>
+     <div style="min-width:0"><div class="rj-t">${e.name}</div><div class="rj-time">${fmtDate(e.ts)} · ${ago(e.ts)} · completed</div></div></div>`).join("")
+    : `<div class="hs-empty">No exercises completed yet — try one from the Exercises page. 💜</div>`;
+  $("#hsJrList").innerHTML = state.journal.length ? state.journal.map(j => {
+    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
+    return `<div class="rj">${thumb}<div style="min-width:0;flex:1"><div class="rj-t">${j.title}</div>
+      <div class="rj-s">${j.text}</div><div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div></div>`;
+  }).join("") : `<div class="hs-empty">Your journal is waiting for its first entry.</div>`;
+}
+$$("#hsTabs button").forEach(b => b.addEventListener("click", () => activateHistTab(b.dataset.tab)));
+
+/* ---------- learn ---------- */
+function renderLearn(topic){
+  const t = LEARN[topic];
+  $("#lnTitle").textContent = t.t;
+  $("#lnDef").innerHTML = t.d;
+  $("#lnEx").innerHTML = t.ex.map(x => `<li>${x}</li>`).join("");
+  $("#lnRel").innerHTML = t.rel.map(r =>
+    `<span class="tchip" style="background:var(--accent-soft);color:var(--accent-deep)">${r}</span>`).join("");
+  $$("#lnNav button").forEach(b => b.classList.toggle("active", b.dataset.topic === topic));
+}
+$$("#lnNav button").forEach(b => b.addEventListener("click", () => renderLearn(b.dataset.topic)));
+
+/* ---------- settings tabs ---------- */
+$$("#stTabs button").forEach(b => b.addEventListener("click", () => {
+  $$("#stTabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $$(".st-panel").forEach(p => p.classList.toggle("active", p.id === "st-" + b.dataset.tab));
+}));
+
+/* ---------- account ---------- */
+function renderAccount(){
+  $("#pName").textContent = state.name || "Your name";
+  $("#pMail").textContent = state.email || "you@example.com";
+  if (state.photo) $("#pImg").src = state.photo;
+  $("#inName").value = state.name; $("#inMail").value = state.email;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-acc]"); if (!a) return;
+  if (a.dataset.acc === "info"){ const p = $("#accInfo"); p.style.display = p.style.display === "none" ? "block" : "none"; }
+  if (a.dataset.acc === "pw"){ const n = $("#pwNote"); n.style.display = n.style.display === "none" ? "block" : "none"; }
+});
+$("#saveInfo").addEventListener("click", () => {
+  state.name = $("#inName").value.trim(); state.email = $("#inMail").value.trim(); save(); renderAccount();
+  toast("Saved to this browser only. 💜");
+});
+$("#photoBtn").addEventListener("click", () => $("#photoInput").click());
+$("#photoInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { state.photo = r.result; save(); renderAccount(); toast("New photo — lovely. ✨"); };
+  r.readAsDataURL(f);
+});
+$("#logoutBtn").addEventListener("click", () =>
+  toast("This is a local preview — there's nothing to log out of. Your data stays in this browser. &hearts;"));
+
+/* ---------- petals ---------- */
+function makePetals(){
+  $$(".petal").forEach(p => p.remove());
+  if (state.reduceAnim || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const chars = ["❀","✿","❁","✾"];
+  for (let i = 0; i < 9; i++){
+    const p = document.createElement("span");
+    p.className = "petal"; p.textContent = chars[i % chars.length];
+    p.style.left = (Math.random()*100) + "vw";
+    p.style.color = state.theme === "calm" ? "rgba(165,149,214,.4)" : "rgba(190,160,200,.55)";
+    p.style.fontSize = (11 + Math.random()*8) + "px";
+    p.style.animationDuration = (10 + Math.random()*9) + "s";
+    p.style.animationDelay = (-Math.random()*12) + "s";
+    document.body.appendChild(p);
+  }
+}
+
+/* ---------- gentle daily nudge (in-app only, once a day, no shame) ---------- */
+function gentleNudge(){
+  if (!state.notif) return;
+  const t = dkey(new Date());
+  if (state.lastNudge === t || state.moods[t]) return;
+  state.lastNudge = t; save();
+  setTimeout(() => toast("Gentle nudge 🌸 Have you noticed how you feel today? No pressure — “not sure” counts."), 40000);
+}
+
+/* ---------- init ---------- */
+applyPrefs(); initMood(); renderCharts(); renderInsights(); renderProgress();
+renderJournal(); renderExGrids(); renderBodyParts(); renderLearn("anxiety"); renderAccount(); renderQuest();
+$("#jrPrompt").textContent = todayPrompt();
+addMsg("Hi, I'm Flora 🌸 You can talk to me about anything — or just say hi and take it from there.", false);
+initAgent();
+makePetals();
+gentleNudge();

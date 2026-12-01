@@ -1,0 +1,13 @@
+{
+  "name": "feelora",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FEELORA — a gentle, agent-powered emotional wellness space for people with alexithymia (DevFest Pakistan Buildathon '26 · HCI PBL)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

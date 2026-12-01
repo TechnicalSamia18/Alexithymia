@@ -1,4 +1,4 @@
-# 🌸 FEELORA — a gentle, agent-powered wellness space for alexithymia
+# 🌸 FEELORA: a gentle, agent-powered wellness space for alexithymia
 
 **FEELORA** helps people who struggle to name emotions (alexithymia — common with autism, ADHD and anxiety) explore what they feel through **body sensations, journaling, and a real AI agent that never tells you what you feel**.
 
@@ -76,7 +76,7 @@ GitHub Pages alone is **not** enough for the Buildathon: mic works there (https)
 - **Repo tips:** `.env.local` is git-ignored — the key never lands on GitHub. Record the demo video with the agent connected so the green badge shows.
 - **Voice (Phase 4, done):** transcript-first voice input — speech is transcribed on-device, **you review/edit the words**, and only the text reaches the agent. Emotion is never read from tone (deliberate PRD decision, ethically important for alexithymia). Chrome/Edge/Safari transcribe; other browsers get an editable text fallback.
 
-## Ethics notes (HCI PBL)
+## Ethics notes 
 
 - FEELORA is explicitly **not** a diagnosis or therapy, and says so in the footer.
 - Tentative vocabulary + "Not sure?" options everywhere; consent-based journaling; delete/erase always available.

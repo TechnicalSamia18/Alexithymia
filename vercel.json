@@ -3,5 +3,6 @@
   "framework": null,
   "installCommand": null,
   "buildCommand": null,
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "regions": ["iad1"]
 }

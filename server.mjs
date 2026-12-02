@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * FEELORA agent server — the real Flora (Gemini) behind the chat.
+ * FEELORA agent server. The real Flora (Gemini) behind the chat.
  *
  * Zero npm dependencies: plain Node 18+ with built-in fetch.
- * The agent logic lives in api/_agent.mjs — shared with the Vercel
+ * The agent logic lives in api/_agent.mjs. Shared with the Vercel
  * serverless functions (api/chat.mjs, api/health.mjs), so the exact
  * same code runs locally AND on Vercel.
  *
- *   1. Put index.html (or feelora.html) next to this file.
- *   2. Provide the key either via  GEMINI_API_KEY=...  or a .env.local file:
- *        GEMINI_API_KEY=your-key-here
- *   3. Run:  node server.mjs   →  open http://localhost:8787
+ * 1. Put index.html (or feelora.html) next to this file.
+ * 2. Provide the key either via GEMINI_API_KEY= or a .env.local file:
+ * GEMINI_API_KEY=your-key-here
+ * 3. Run: node server.mjs →  open http://localhost:8787
  *
- * Safety: the key NEVER reaches the browser — the chat talks to /api/chat,
+ * Safety: the key NEVER reaches the browser. The chat talks to /api/chat,
  * which calls Gemini strictly server-side.
  */
 import http from "node:http";
@@ -43,7 +43,7 @@ const server = http.createServer(async (req, res) => {
       const key = loadKey();
       if (!key) {
         res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ reply: "My agent brain isn't connected yet — add GEMINI_API_KEY to .env.local and restart the server. I'm still listening locally. 💜" }));
+        res.end(JSON.stringify({ reply: "My agent brain isn't connected yet. Add GEMINI_API_KEY to .env.local and restart the server. I'm still listening locally. 💜" }));
         return;
       }
       const reply = await callGemini(key, history);
@@ -70,6 +70,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   const hasKey = Boolean(loadKey());
-  console.log(`\n  🌸 FEELORA running at  http://localhost:${PORT}`);
-  console.log(`  Agent: ${hasKey ? `Gemini (${MODEL}) connected — Flora is real` : "no GEMINI_API_KEY found — add one to .env.local"}\n`);
+  console.log(`\n 🌸 FEELORA running at http://localhost:${PORT}`);
+  console.log(` Agent: ${hasKey ? `Gemini (${MODEL}) connected. Flora is real` : "no GEMINI_API_KEY found. Add one to .env.local"}\n`);
 });

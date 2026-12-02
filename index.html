@@ -367,6 +367,7 @@
             <div>
               <h3 id="lnTitle" style="font-family:var(--serif);font-size:1.5rem;margin-bottom:10px"></h3>
               <p class="ln-def" id="lnDef"></p>
+              <div class="ln-body" id="lnBody"></div>
               <div class="ln-h">Examples:</div>
               <ul class="ln-ex" id="lnEx"></ul>
               <div class="ln-h">Related Emotions</div>
@@ -488,6 +489,7 @@
     <div class="step-ind" id="stepInd" style="display:none"></div>
     <div class="m-actions" id="exActions">
       <button class="btn-ghost" id="exClose">Maybe later</button>
+      <button class="btn-ghost" id="exJournal" style="display:none"><svg><use href="#i-book"/></svg>Write it in my journal</button>
       <span class="spacer"></span>
       <button class="btn-primary" id="exPrev" style="display:none">Back</button>
       <button class="btn-primary" id="exNext">Begin</button>
@@ -513,6 +515,29 @@
       <button class="btn-ghost" id="voiceRetry"><svg width="15" height="15"><use href="#i-mic"/></svg>Listen again</button>
       <button class="btn-primary" id="voiceSend">Send to Flora</button>
     </div>
+  </div>
+</div>
+
+<!-- journal entry · full view + optional Flora reflection (always the user's choice) -->
+<div class="overlay" id="jrOverlay" role="dialog" aria-modal="true" aria-labelledby="jvTitle">
+  <div class="modal">
+    <div class="jv-head">
+      <img class="jv-img" id="jvImg" alt="">
+      <div style="min-width:0">
+        <div class="m-kick" id="jvDate">Journal entry</div>
+        <h3 id="jvTitle">Journal entry</h3>
+      </div>
+      <span class="spacer"></span>
+      <div id="jvMood" style="flex:0 0 auto"></div>
+    </div>
+    <p class="jv-text" id="jvText"></p>
+    <div class="jv-refl" id="jvRefl" style="display:none"></div>
+    <div class="m-actions" style="margin-top:18px">
+      <button class="btn-ghost" id="jvAsk"><svg><use href="#i-spark"/></svg><span id="jvAskLbl">Help me understand</span></button>
+      <span class="spacer"></span>
+      <button class="btn-primary" id="jvClose">Close</button>
+    </div>
+    <p class="consent-note">Only if you want it: Flora offers gentle, tentative words about what your entry might hold — you decide what fits. Pressing the button sends this entry's text to Flora's agent; nothing is stored.</p>
   </div>
 </div>
 

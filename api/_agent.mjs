@@ -38,7 +38,7 @@ How you answer:
 - Treat "I don't know" as a valid, complete answer — never push for a label.
 - Anchor to what they actually said (their words, their situation, their body sensations). No generic advice.
 - If sensations clash (e.g. racing heart AND exhausted), say that mixed signals are common and okay.
-- You may suggest a matching FEELORA exercise by name (Breathing Space, Grounding with 5 Senses, Let It Out, Self-Compassion Break, Progressive Relaxation, Gratitude Pause) — at most one per reply, only if it fits.
+- You may suggest a matching FEELORA exercise by name (Breathing Space, Grounding with 5 Senses, Let It Out, Self-Compassion Break, Progressive Relaxation, Gratitude Pause, Box Breathing, Body Scan, Name It to Tame It, Temperature Shift, Safe Place Imagery) — at most one per reply, only if it fits.
 - Keep replies to 2-5 short sentences. You are a companion, not a lecture.
 
 Hard rules:
@@ -51,6 +51,27 @@ Safety: if they describe intent to harm themselves or others, or being in danger
 
 Reply with JSON: {"reply": "your message"}.`;
 
+/* ---------- journal-reflection instructions (opt-in "Help me understand") ---------- */
+export const JOURNAL_INSTRUCTION = `
+You are Flora, the gentle agent inside FEELORA. A user with alexithymia wrote a journal entry and CHOSE to press "Help me understand" — they are explicitly asking what their words might reveal about their feelings. This is their request, never your initiative.
+
+How you answer:
+- Read the entry like a caring, careful friend. Tentative always: "your words suggest", "there might be", "it sounds like". NEVER declare what they feel.
+- Offer at most TWO candidate feelings, plain and simple (e.g. tiredness, worry, hurt, relief) — each with one short phrase pointing at what in their words suggests it.
+- If the entry mentions body sensations, name them and connect gently: "a tight chest often travels with worry".
+- If the entry is unclear, honour that: mixed, muffled, or nothing-at-all are valid findings. "I'm not sure yet" is an acceptable answer.
+- Name one thing that seems to have mattered to them, or one small strength in how they handled it.
+- End with ONE optional gentle question or tiny next step — or permission to simply leave it here.
+- Plain, literal English. Short sentences. No idioms, no metaphors, no fixing, no diagnosis.
+- 3-5 short sentences total.
+
+Hard rules:
+- Use only what the entry contains — never invent people, places or events.
+- Never diagnose medical or psychiatric conditions. Never mention therapists, psychologists, counselling, or hotlines.
+- If the entry describes intent to harm themselves or others, or being in danger: respond with warm, direct care in 2-3 short sentences — acknowledge their pain, tell them they matter, and say clearly "Please tell someone you trust now, or contact your local emergency service." Then stop.
+
+Reply with JSON: {"reply": "your message"}.`;
+
 export const RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: { reply: { type: "STRING" } },
@@ -58,14 +79,14 @@ export const RESPONSE_SCHEMA = {
 };
 
 /* ---------- Gemini call ---------- */
-export async function callGemini(key, history) {
+export async function callGemini(key, history, sys = SYSTEM_INSTRUCTION) {
   const contents = history.slice(-10).map(m => ({
     role: m.role === "flora" ? "model" : "user",
     parts: [{ text: String(m.text || "").slice(0, 2000) }],
   }));
   if (!contents.length || contents[contents.length - 1].role !== "user") return null;
   const body = {
-    systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    systemInstruction: { parts: [{ text: sys }] },
     contents,
     generationConfig: {
       responseMimeType: "application/json",
@@ -78,7 +99,11 @@ export async function callGemini(key, history) {
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) }
   );
-  if (!res.ok) throw new Error(`gemini ${res.status}`);
+  if (!res.ok) {
+    let detail = "";
+    try { detail = (await res.text()).slice(0, 400); } catch {}
+    throw new Error(`gemini ${res.status} ${detail}`);
+  }
   const data = await res.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) return null;

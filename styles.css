@@ -412,6 +412,25 @@ body.no-anim .breath-ring{animation:none}
 body[data-theme="calm"] .toast{background:#b4a7d8;color:#2e2b3a}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ============ JOURNAL ENTRY VIEW + NEW BLOCKS ============ */
+.rj[data-open]{cursor:pointer;border-radius:12px;padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px;transition:background .15s}
+.rj[data-open]:hover{background:var(--accent-soft2)}
+.rj-fl{color:var(--accent);font-size:.72rem;margin-left:5px}
+.jv-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.jv-head img{width:64px;height:64px;border-radius:16px;object-fit:cover;float:none;margin:0;flex:0 0 auto}
+.jv-head h3{font-family:var(--serif);font-size:1.3rem;margin:2px 0 0;color:var(--ink)}
+.jv-head .spacer{flex:1}
+.jv-text{font-size:.92rem;line-height:1.7;color:var(--ink);white-space:pre-wrap;margin:6px 0 0}
+.jv-refl{margin-top:14px;background:var(--accent-soft2);border-radius:14px;padding:12px 14px;font-size:.84rem;
+  color:var(--ink-soft);line-height:1.6;display:flex;gap:10px;align-items:flex-start;animation:fadein .25s ease}
+.jv-refl svg{width:16px;height:16px;flex:0 0 auto;color:var(--accent);margin-top:3px}
+/* learn · body signals */
+.ln-body .ln-h{margin-top:16px}
+.ln-body .bsense-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+.bsense{background:var(--accent-soft2);border-radius:12px;padding:10px 13px;font-size:.8rem;color:var(--ink-soft);line-height:1.55}
+.bsense b{color:var(--accent-deep)}
+.bsense-note{margin-top:10px;font-size:.72rem;color:var(--ink-faint);line-height:1.6}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:1180px){
   .dash{grid-template-columns:1fr 1fr;grid-template-areas:"chart body" "prog side" "ex ex"}
@@ -441,6 +460,8 @@ body[data-theme="calm"] .toast{background:#b4a7d8;color:#2e2b3a}
   .ex-grid,.ex-grid.home4{grid-template-columns:1fr}
   .deco{display:none}
   .chat-scroll{max-height:330px}
+  .ln-body .bsense-grid{grid-template-columns:1fr}
+  .jv-head .spacer{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}

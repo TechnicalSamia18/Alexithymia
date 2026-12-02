@@ -30,7 +30,17 @@ const EXERCISES = [
   { id:"relax", icon:IMG.k5, cat:"release", title:"Progressive Relaxation", desc:"Release tension, one muscle group at a time.", dur:"5 min",
     steps:["Squeeze your fists tightly, then release.","Lift your shoulders to your ears, then let them drop.","Scrunch your face, release. Feel the softness spread."] },
   { id:"gratitude", icon:IMG.k2, cat:"self-compassion", title:"Gratitude Pause", desc:"Notice one small good thing, on purpose.", dur:"2 min",
-    steps:["Think of one small thing that was okay today.","Picture it clearly for a few breaths.","Let yourself smile, even a tiny one."] }
+    steps:["Think of one small thing that was okay today.","Picture it clearly for a few breaths.","Let yourself smile, even a tiny one."] },
+  { id:"box", icon:IMG.k5, cat:"focus", title:"Box Breathing", desc:"Four even sides — in, hold, out, hold. Used by first responders.", dur:"3 min", breathe:true,
+    steps:["Breathe in through your nose for a slow count of 4.","Hold, gently, for 4 — no strain.","Breathe out for 4, same even pace.","Hold empty for 4, then repeat. Four rounds is plenty."] },
+  { id:"scan", icon:IMG.k8, cat:"calm", title:"Body Scan", desc:"A slow tour of your body — the core MBSR practice.", dur:"6 min",
+    steps:["Start at your feet: notice contact, warmth, pressure — change nothing.","Move up to legs and stomach. Just observe what is already there.","Chest and shoulders next: is there tightness? Seeing it counts.","Finish at the jaw and face. Let everything be exactly as it is."] },
+  { id:"label", icon:IMG.k1, cat:"focus", title:"Name It to Tame It", desc:"Affect labeling — words soften what the body holds.", dur:"3 min",
+    steps:["Notice one body sensation: tight, buzzy, heavy, warm…","Try words: “I notice a feeling that might be ______.” Tentative counts.","Say it slowly, once. Did the sensation shift, even a little?","No word fits? “Not sure” is still honest labeling of your state."] },
+  { id:"temp", icon:IMG.k4, cat:"release", title:"Temperature Shift", desc:"Cold water triggers the dive reflex — a fast reset (DBT skill).", dur:"2 min",
+    steps:["Hold something cold against your face or wrists for 15–30 seconds.","Breathe out slowly while the cold does its work.","Notice the rush easing — big emotions often quiet down fast.","Use it whenever feelings spike and you need a quick anchor."] },
+  { id:"safeplace", icon:IMG.k12, cat:"calm", title:"Safe Place Imagery", desc:"Guided imagery your body reads as real rest.", dur:"5 min",
+    steps:["Close your eyes. Picture one place where you felt completely safe.","Add the details: sounds, smells, temperature, light.","Stay there for a few slow breaths — let your body visit.","When you return, name one word the place left with you."] }
 ];
 const PARTS = [
   { id:"head",     name:"Head",     sens:"Tight jaw · pressure · foggy thoughts",
@@ -48,21 +58,32 @@ const PARTS = [
 ];
 const LEARN = {
   anxiety:{ t:"Anxiety", d:"<b>A feeling of worry, unease, or fear about what might happen.</b> Anxiety is your mind and body preparing for a possible threat — even when no real danger is present. It is an experience, never a character flaw.",
-    ex:["Feeling nervous before a test","Worrying about the future","A racing heart before speaking up"], rel:["Fear","Overwhelm","Stress","Unease"] },
+    ex:["Feeling nervous before a test","Worrying about the future","A racing heart before speaking up"], rel:["Fear","Overwhelm","Stress","Unease"],
+    body:["<b>A racing or pounding heart</b> — your body adding fuel for a threat that isn't actually there.","<b>Tight chest, shallow breathing</b> — air stays high and quick; long slow out-breaths unlock it.","<b>Knots or butterflies in the stomach</b> — the gut is the body's second alarm bell.","<b>Restless legs, fidgety hands</b> — energy with nowhere to go.","<b>Tense jaw and shoulders</b> — the body quietly bracing for impact.","<b>Hot face or sweaty palms</b> — the cooling system switching on with the alarm."] },
   stress:{ t:"Stress", d:"<b>The pressure you feel when demands seem bigger than your resources.</b> Stress often builds quietly — through noise, deadlines, or too many people needing things at once. Naming it early makes it lighter.",
-    ex:["Many deadlines at once","Noise and no quiet space","Too many people talking"], rel:["Overwhelm","Tension","Exhaustion","Anxiety"] },
+    ex:["Many deadlines at once","Noise and no quiet space","Too many people talking"], rel:["Overwhelm","Tension","Exhaustion","Anxiety"],
+    body:["<b>A band of pressure around the forehead</b> — the classic stress headache.","<b>Jaw clenching, teeth grinding</b> — often at night, often unnoticed.","<b>Shoulders creeping toward the ears</b> — carrying the load, literally.","<b>Stomach knots or appetite swings</b> — eating much more or much less than usual.","<b>“Wired but tired”</b> — exhausted all day, wide awake at 2am."] },
   selfcare:{ t:"Self-Care", d:"<b>Small, deliberate acts that help your body and mind recover.</b> Self-care is not indulgence — it is maintenance. Tiny and repeated beats big and rare.",
-    ex:["Drinking a glass of water","Stepping away from noise for a while","Going to bed a bit earlier"], rel:["Rest","Comfort","Balance"] },
+    ex:["Drinking a glass of water","Stepping away from noise for a while","Going to bed a bit earlier"], rel:["Rest","Comfort","Balance"],
+    bodyTitle:"Signs self-care is working in your body",
+    body:["<b>Deeper breath without trying</b> — usually the first thing to come back.","<b>Shoulders dropping on their own</b> — tension leaving without being asked.","<b>Easier mornings</b> — less heaviness when you wake.","<b>Appetite returning</b> — food sounding appealing again."] },
   habits:{ t:"Healthy Habits", d:"<b>Routines that quietly support steadier moods.</b> Habits work in the background of your life — you rarely notice them working, only when they're missing.",
-    ex:["Regular sleep and wake times","Short movement breaks","Time outdoors each day"], rel:["Energy","Focus","Calm"] },
+    ex:["Regular sleep and wake times","Short movement breaks","Time outdoors each day"], rel:["Energy","Focus","Calm"],
+    bodyTitle:"Signs habits are working in your body",
+    body:["<b>Steadier energy across the day</b> — fewer crashes and slumps.","<b>Falling asleep faster</b> — the body trusting the rhythm.","<b>Fewer unexplained aches</b> — a quieter baseline.","<b>Faster recovery after hard days</b> — the bounce-back shortening."] },
   sadness:{ t:"Sadness", d:"<b>A heavy, low-energy feeling that usually shows up when something mattered and is gone, or went differently than you hoped.</b> Sadness is not weakness — it's the mind marking something as important. It tends to come in waves, not all at once, and it passes more easily when it's allowed to exist.",
-    ex:["Missing someone or something","A plan falling through","Feeling quiet and tired without a clear reason"], rel:["Low energy","Loneliness","Disappointment","Tiredness"] },
+    ex:["Missing someone or something","A plan falling through","Feeling quiet and tired without a clear reason"], rel:["Low energy","Loneliness","Disappointment","Tiredness"],
+    body:["<b>A weight on the chest or a lump in the throat</b> — sadness sits on the front of the body.","<b>Heavy limbs, slow steps</b> — everything costs more energy than usual.","<b>Stinging eyes, sudden tears</b> — even when you “didn't feel sad”.","<b>A hollow or empty stomach</b> — appetite often fades quietly.","<b>Wanting to curl up or hide</b> — the body asking for a smaller, safer space."] },
   anger:{ t:"Anger", d:"<b>Heat and pressure in the body — often a sign that a boundary, a fairness, or a hurt needs attention.</b> Anger usually stands guard over something that mattered. The feeling is allowed to be here; what you do next is the choice. Naming what it's guarding often takes the heat down a notch.",
-    ex:["Being interrupted or dismissed","Something feeling unfair","A hurt that was never acknowledged"], rel:["Frustration","Irritation","Stress","Hurt"] },
+    ex:["Being interrupted or dismissed","Something feeling unfair","A hurt that was never acknowledged"], rel:["Frustration","Irritation","Stress","Hurt"],
+    body:["<b>Hot face and ears</b> — heat rising before any word does.","<b>Clenched fists and jaw</b> — the body gripping what words can't.","<b>Pressure in the chest</b> — like something inside needs to get out.","<b>Restless, ready-to-move energy</b> — fight-mode fuel in the arms and legs.","<b>A voice that gets louder before you notice</b> — the body speaking first."] },
   joy:{ t:"Joy", d:"<b>Lightness and energy — smiling without deciding to, wanting to move, share, or create.</b> Joy is easy to skip past, especially when life is busy or heavy. Noticing it on purpose — even tiny joy — makes it last longer and gives it weight for harder days.",
-    ex:["A small thing going right","Laughing with someone","Finishing something that took effort"], rel:["Excitement","Gratitude","Calm","Energy"] },
+    ex:["A small thing going right","Laughing with someone","Finishing something that took effort"], rel:["Excitement","Gratitude","Calm","Energy"],
+    body:["<b>Light, open chest</b> — the opposite of heavy: breathing feels easy.","<b>A smile that arrives on its own</b> — the face finding it before you do.","<b>Bouncy energy in the legs</b> — wanting to move, dance, walk fast.","<b>Warm face and hands</b> — the body's “this is good” signal.","<b>Faster, brighter thoughts</b> — ideas connecting easily."] },
   calm:{ t:"Calm", d:"<b>A settled state: no alarms in the body, no racing thoughts.</b> Calm can feel quiet, slow, even a little boring — that's normal, not a problem. It's the easiest feeling to miss precisely because nothing is shouting. Noticing calm on purpose trains the body to find it again on harder days.",
-    ex:["A quiet moment with nothing urgent","Breathing slowly without trying","Feeling “fine” in the good way"], rel:["Rest","Ease","Contentment","Balance"] }
+    ex:["A quiet moment with nothing urgent","Breathing slowly without trying","Feeling “fine” in the good way"], rel:["Rest","Ease","Contentment","Balance"],
+    bodyTitle:"How calm feels in the body",
+    body:["<b>Slow, steady breath</b> — the exhale naturally longer than the inhale.","<b>A soft jaw, tongue resting</b> — no bracing anywhere in the face.","<b>Warm, heavy hands</b> — blood flowing back once the alarms switch off.","<b>Shoulders hanging low</b> — gravity doing the work, no effort.","<b>Heavier eyelids, slower thoughts</b> — the body's “safe” mode fully on."] }
 };
 const TITLES = { home:"Home · Your gentle space", discover:"Discover · Chat with Flora", body:"Body Explorer · What your body might be saying",
   exercises:"Exercises · Small steps, big difference", journal:"Journal · Write, reflect, grow", history:"History · Patterns, not scores",
@@ -159,6 +180,30 @@ function fmtDate(ts){
 function moodTile(m){
   if (MOODS[m]) return `<span class="rj-tile" style="background:${MOODS[m].color}">${MOODS[m].label[0]}</span>`;
   return `<span class="rj-tile" style="background:var(--ink-faint)">?</span>`;
+}
+const esc = s => String(s||"").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+/* every entry gets real art: mood kitten when tagged, content-matched scene otherwise */
+function autoPic(text){
+  const t = (text||"").toLowerCase();
+  const has = re => re.test(t);
+  if (has(/not sure|don'?t.{0,12}know|no idea|confus|can'?t name|what i (feel|felt)|numb|blank|feel nothing/)) return IMG.k1;
+  if (has(/cat|kitten|kitty|puppy|dog|pet|purr/)) return IMG.k6;
+  if (has(/flower|bloom|blossom|vase|spring|rose|pink/)) return IMG.k9;
+  if (has(/outside|walk|field|garden|park|window|sky|sunrise|sunset|morning|fresh air|nature/)) return IMG.k11;
+  if (has(/mountain|valley|mist|hike|quiet|still|peace/)) return IMG.k12;
+  if (has(/grateful|thank|joy|happy|smile|laugh|love|warm|proud|good day|good news/)) return IMG.k2;
+  if (has(/cry|tears|rain|sad|down|low|heavy|blue|lonel|missing|lost/)) return IMG.k3;
+  if (has(/angry|mad|frustrat|annoy|rage|unfair|fight|yell|slam/)) return IMG.k4;
+  if (has(/anx|nervous|worri|panic|overwhelm|stress|exam|deadline|test|result/)) return IMG.k7;
+  if (has(/tired|sleep|exhaust|drain|rest|slow day|breath|tea|leaf|plant|grow|seed/)) return IMG.k12;
+  const pool = [IMG.k8, IMG.k9, IMG.k10, IMG.k11, IMG.k12];   /* no keyword — pick scene art, deterministically */
+  let h = 0; for (const ch of (text||"x")) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  return pool[h % pool.length];
+}
+function entryImg(j){
+  if (j.thumb && THUMBS[j.thumb]) return THUMBS[j.thumb];
+  if (j.mood && MOODS[j.mood]) return MOOD_INFO[j.mood].img;
+  return autoPic(j.text);
 }
 
 /* ---------- theme / prefs ---------- */
@@ -341,24 +386,102 @@ function renderProgress(){
 /* ---------- journal ---------- */
 function renderJournal(){
   const list = $("#journalList"), home = $("#homeRecent");
-  const rows = state.journal.map(j => {
-    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
-    return `<div class="rj">${thumb}<div style="min-width:0;flex:1">
-      <div class="rj-t">${j.title}</div><div class="rj-s">${j.text}</div><div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div>
-      <button class="rj-del" data-del="${j.id}" aria-label="Delete entry"><svg><use href="#i-x"/></svg></button></div>`;
-  }).join("");
-  list.innerHTML = rows || `<div class="hs-empty">No entries yet — the first one is yours, whenever you like.</div>`;
-  home.innerHTML = state.journal.slice(0,3).map(j => {
-    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
-    return `<div class="rj">${thumb}<div style="min-width:0"><div class="rj-t">${j.title}</div>
-      <div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div></div>`;
-  }).join("") || `<div class="hs-empty">No entries yet.</div>`;
+  const row = (j, home) => `<div class="rj" data-open="${j.id}" role="button" tabindex="0" aria-label="Open this entry">
+    <img src="${entryImg(j)}" alt="">
+    <div style="min-width:0;${home ? "" : "flex:1"}">
+      <div class="rj-t">${j.title}${j.refl ? `<span class="rj-fl" title="Flora's reflection saved">✦</span>` : ""}</div>
+      ${home ? "" : `<div class="rj-s">${j.text}</div>`}
+      <div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div>
+    </div>
+    ${home ? "" : `<button class="rj-del" data-del="${j.id}" aria-label="Delete entry"><svg><use href="#i-x"/></svg></button>`}
+  </div>`;
+  list.innerHTML = state.journal.map(j => row(j)).join("") || `<div class="hs-empty">No entries yet — the first one is yours, whenever you like.</div>`;
+  home.innerHTML = state.journal.slice(0,3).map(j => row(j, true)).join("") || `<div class="hs-empty">No entries yet.</div>`;
 }
 document.addEventListener("click", e => {
   const del = e.target.closest("[data-del]");
   if (del){ state.journal = state.journal.filter(j => j.id !== del.dataset.del); save();
-    renderJournal(); renderProgress(); toast("Entry deleted — it's gone, completely."); }
+    renderJournal(); renderProgress(); toast("Entry deleted — it's gone, completely."); return; }
+  const open = e.target.closest("[data-open]");
+  if (open && state.journal.some(j => j.id === open.dataset.open)) openEntry(open.dataset.open);
 });
+
+/* ---------- entry view · full text + opt-in Flora reflection ---------- */
+let curEntry = null;
+function openEntry(id){
+  const j = state.journal.find(v => v.id === id); if (!j) return;
+  curEntry = j;
+  $("#jvImg").src = entryImg(j);
+  $("#jvDate").textContent = `${fmtDate(j.ts)} · ${new Date(j.ts).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })} · ${ago(j.ts)}`;
+  $("#jvTitle").textContent = "Journal entry";
+  $("#jvText").textContent = j.text;
+  $("#jvMood").innerHTML = j.mood && MOODS[j.mood]
+    ? `<span class="tchip" style="background:${MOODS[j.mood].color}">${MOODS[j.mood].label}</span>`
+    : `<span class="tchip" style="background:var(--ink-faint)">Not sure yet</span>`;
+  $("#jvAskLbl").textContent = j.refl ? "Ask again" : "Help me understand";
+  renderRefl(j);
+  $("#jrOverlay").classList.add("open");
+  $("#jvClose").focus();
+}
+function renderRefl(j){
+  const box = $("#jvRefl");
+  if (!j.refl){ box.style.display = "none"; box.innerHTML = ""; return; }
+  box.style.display = "flex";
+  box.innerHTML = `<svg><use href="#i-spark"/></svg><span><b>Flora reads your words:</b><br>${esc(j.refl)}</span>`;
+}
+$("#jvClose").addEventListener("click", () => $("#jrOverlay").classList.remove("open"));
+$("#jrOverlay").addEventListener("click", e => { if (e.target === e.currentTarget) $("#jvClose").click(); });
+$("#jvAsk").addEventListener("click", async () => {
+  const btn = $("#jvAsk");
+  if (!curEntry || btn.disabled) return;
+  const j = curEntry;
+  btn.disabled = true; $("#jvAskLbl").textContent = "Flora is reading your words…";
+  const tagged = j.mood && j.mood !== "unsure" ? ` (I tagged it as: ${MOODS[j.mood].label.toLowerCase()})` : "";
+  try{
+    if (agentMode){
+      const res = await fetch("/api/chat", { method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ mode:"journal", history:[{ role:"user", text:`My journal entry:\n"""\n${j.text}\n"""${tagged}` }] }) });
+      if (!res.ok) throw new Error("agent " + res.status);
+      const data = await res.json();
+      const reply = (data.reply || "").trim();
+      if (!reply) throw new Error("empty");
+      j.refl = reply;
+    } else {
+      j.refl = localReflect(j.text);
+    }
+  } catch(e){
+    j.refl = localReflect(j.text);   /* agent hiccup — still give gentle words, offline */
+  }
+  save(); renderJournal();
+  btn.disabled = false; $("#jvAskLbl").textContent = "Ask again";
+  renderRefl(j);
+});
+/* offline / demo fallback — tentative reflections without the server */
+function localReflect(text){
+  const t = (text||"").toLowerCase();
+  const has = re => re.test(t);
+  if (has(/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|slam/))
+    return "Reading your words, there might be some hurt sitting right next to anger — friction with someone close usually leaves both. It often means the relationship, or a boundary, mattered; not that you reacted wrong. A buzzing chest afterwards is just the body still humming. When it settles, writing what you wanted to say — only for yourself — might get it out of your head. Does any of that fit, even a little?";
+  if (has(/what'?s the point|no point|why bother|give up|hopeless|worthless|pointless|hate my ?self/))
+    return "From your words, it sounds like exhaustion may be doing the talking — the “what's the point” voice usually shows up after carrying too much for too long, and it is a poor predictor of the future. You don't have to argue with it right now; rest counts as a response. Is there one person you could tell how heavy this is today? 💜";
+  if (has(/don'?t.{0,12}know (what|how)|not sure what|feel nothing|numb|empty|blank|no feelings|can'?t name/))
+    return "Your words hold that muffled “not sure” place — and honestly, that's a real finding, not a failure. Not knowing often means feelings are present but speaking a language your words haven't learned yet. Sensations usually answer first: warm, tight, heavy, buzzy. If one of those fits anywhere in your body, that's your starting word. 💜";
+  if (has(/exam|test|quiz|homework|assignment|deadline|study|uni|college|grades|result/))
+    return "There might be pressure in these words — deadlines make the mind run a scoreboard that never rests. Under it I sense some worry about proving yourself, which usually means you care about something real. The smallest next step beats the whole mountain. Which subject is loudest right now?";
+  if (has(/lonely|alone|no one|nobody|left out|isolated/))
+    return "It sounds like there might be some loneliness in this entry — wanting contact and not finding it is a body-level ache, not neediness. One small contact counts today: a message, sitting near people, even writing this entry counts. What would “a little less alone” look like for you today?";
+  if (has(/tired|exhaust|sleepy|drain|no energy/))
+    return "Your words sound tired — maybe more tired than you admitted when you wrote them. Tiredness is data, not weakness; it usually means the load, not the person, needs adjusting. Lowering the bar on purpose today is a valid strategy. What is one thing you could set down until tomorrow?";
+  if (has(/anx|nervous|worri|panic|overwhelm|stress/))
+    return "There might be worry running through these words — “what if” thoughts rarely travel alone; a quick heart or a tight stomach often keeps them company. Those are alarms, not predictions. A slow Breathing Space usually turns the volume down. Does the worry have a name yet, even a fuzzy one?";
+  if (has(/sad|down|cry|blue|depress|tears/))
+    return "From your words, there might be some sadness here — the kind that shows up when something mattered and is gone, or went differently than you hoped. It comes in waves, not all at once, and letting a wave exist is allowed. Is there a memory attached, even a small one?";
+  if (has(/angry|mad|frustrat|annoy|furious|rage|unfair/))
+    return "These words might be holding some anger — heat that usually stands guard over a boundary, a fairness, or a hurt that never got acknowledged. The feeling is allowed to be here; what happens next stays your choice. Writing the unfiltered version, just for you, often takes the heat down a notch. What is it guarding?";
+  if (has(/happy|joy|great|excited|proud|grateful|good day|good news|smile|love/))
+    return "There's something lighter in these words — maybe relief, small joy, or a moment that went right. Noticing good moments on purpose gives them more weight for the harder days. This one is worth remembering exactly as you wrote it. ✨";
+  return "Reading your words, something seems to be sitting heavily without a name yet — and that's okay; “not sure” is a real place, not a dead end. What you just did — writing it out — already loosens things a little. If you like, scan slowly: jaw, shoulders, chest, stomach — and give any sensation one word. That word is enough for now. 💜";
+}
 let jrMood = null;
 $$("#jrMoods .jm").forEach(b => b.addEventListener("click", () => {
   jrMood = b.dataset.mood;
@@ -372,7 +495,7 @@ $("#jrSave").addEventListener("click", () => {
   save(); $("#jrText").value = ""; jrMood = null;
   $$("#jrMoods .jm").forEach(x => x.setAttribute("aria-pressed","false"));
   renderJournal(); renderProgress();
-  toast("Saved — only because you chose to. &hearts;");
+  toast("Saved — only because you chose to. &hearts; Open it and press “Help me understand” if you want Flora's read. 💜");
 });
 
 /* ---------- exercises ---------- */
@@ -409,6 +532,7 @@ function openExercise(id){
   $("#exPrev").style.display = "none";
   $("#exNext").textContent = curEx.steps.length > 1 ? "Next" : "Finish";
   $("#overlay").classList.add("open");
+  $("#exJournal").style.display = curEx.id === "letout" ? "inline-flex" : "none";
   $("#exClose").focus();
 }
 document.addEventListener("click", e => {
@@ -433,9 +557,16 @@ $("#exNext").addEventListener("click", () => stepNav(1));
 $("#exPrev").addEventListener("click", () => stepNav(-1));
 $("#exClose").addEventListener("click", () => { $("#overlay").classList.remove("open");
   if (curEx){ state.exStarted += 1; save(); renderProgress(); curEx = null; } });
+$("#exJournal").addEventListener("click", () => {
+  $("#overlay").classList.remove("open");
+  if (curEx){ state.exStarted += 1; save(); renderProgress(); curEx = null; }
+  go("journal");
+  setTimeout(() => { const t = $("#jrText"); if (t) t.focus(); }, 450);
+});
 $("#overlay").addEventListener("click", e => { if (e.target === e.currentTarget) $("#exClose").click(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
+  if ($("#jrOverlay").classList.contains("open")){ $("#jvClose").click(); return; }
   if ($("#voiceOverlay").classList.contains("open")) closeVoice(); else $("#exClose").click();
 });
 
@@ -682,11 +813,12 @@ function renderHistory(){
     `<div class="rj"><span class="rj-tile" style="background:var(--accent)"><svg style="width:22px;height:22px;color:#fff"><use href="#i-check"/></svg></span>
      <div style="min-width:0"><div class="rj-t">${e.name}</div><div class="rj-time">${fmtDate(e.ts)} · ${ago(e.ts)} · completed</div></div></div>`).join("")
     : `<div class="hs-empty">No exercises completed yet — try one from the Exercises page. 💜</div>`;
-  $("#hsJrList").innerHTML = state.journal.length ? state.journal.map(j => {
-    const thumb = j.thumb ? `<img src="${THUMBS[j.thumb]}" alt="">` : moodTile(j.mood);
-    return `<div class="rj">${thumb}<div style="min-width:0;flex:1"><div class="rj-t">${j.title}</div>
-      <div class="rj-s">${j.text}</div><div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div></div>`;
-  }).join("") : `<div class="hs-empty">Your journal is waiting for its first entry.</div>`;
+  $("#hsJrList").innerHTML = state.journal.length ? state.journal.map(j => `
+    <div class="rj" data-open="${j.id}" role="button" tabindex="0" aria-label="Open this entry">
+      <img src="${entryImg(j)}" alt="">
+      <div style="min-width:0;flex:1"><div class="rj-t">${j.title}${j.refl ? `<span class="rj-fl" title="Flora's reflection saved">✦</span>` : ""}</div>
+      <div class="rj-s">${j.text}</div><div class="rj-time">${fmtDate(j.ts)} · ${ago(j.ts)}</div></div></div>`).join("")
+    : `<div class="hs-empty">Your journal is waiting for its first entry.</div>`;
 }
 $$("#hsTabs button").forEach(b => b.addEventListener("click", () => activateHistTab(b.dataset.tab)));
 
@@ -695,6 +827,10 @@ function renderLearn(topic){
   const t = LEARN[topic];
   $("#lnTitle").textContent = t.t;
   $("#lnDef").innerHTML = t.d;
+  $("#lnBody").innerHTML = t.body ? `
+    <div class="ln-h">${t.bodyTitle || "How it might feel in your body"}</div>
+    <div class="bsense-grid">${t.body.map(b => `<div class="bsense">${b}</div>`).join("")}</div>
+    <div class="bsense-note">These are common body signals — hints, not rules. Your version might be quieter or different. If one fits, it can become your early-warning word; if none do, the Body Explorer can help you look.</div>` : "";
   $("#lnEx").innerHTML = t.ex.map(x => `<li>${x}</li>`).join("");
   $("#lnRel").innerHTML = t.rel.map(r =>
     `<span class="tchip" style="background:var(--accent-soft);color:var(--accent-deep)">${r}</span>`).join("");

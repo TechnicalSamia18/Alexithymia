@@ -60,14 +60,14 @@ const LEARN = {
   anxiety:{ t:"Anxiety", img:"k7", d:"<b>A feeling of worry, unease, or fear about what might happen.</b> Anxiety is your mind and body preparing for a possible threat, even when no real danger is present. It is an experience, never a character flaw.",
     ex:["Feeling nervous before a test","Worrying about the future","A racing heart before speaking up"], rel:["Fear","Overwhelm","Stress","Unease"],
     body:["<b>A racing or pounding heart</b>: your body adding fuel for a threat that isn't actually there.","<b>Tight chest, shallow breathing</b>: air stays high and quick; long slow out-breaths unlock it.","<b>Knots or butterflies in the stomach</b>: the gut is the body's second alarm bell.","<b>Restless legs, fidgety hands</b>: energy with nowhere to go.","<b>Tense jaw and shoulders</b>: the body quietly bracing for impact.","<b>Hot face or sweaty palms</b>: the cooling system switching on with the alarm."] },
-  stress:{ t:"Stress", img:"k1", d:"<b>The pressure you feel when demands seem bigger than your resources.</b> Stress often builds quietly, through noise, deadlines, or too many people needing things at once. Naming it early makes it lighter.",
+  stress:{ t:"Stress", img:"k13", d:"<b>The pressure you feel when demands seem bigger than your resources.</b> Stress often builds quietly, through noise, deadlines, or too many people needing things at once. Naming it early makes it lighter.",
     ex:["Many deadlines at once","Noise and no quiet space","Too many people talking"], rel:["Overwhelm","Tension","Exhaustion","Anxiety"],
     body:["<b>A band of pressure around the forehead</b>: the classic stress headache.","<b>Jaw clenching, teeth grinding</b>: often at night, often unnoticed.","<b>Shoulders creeping toward the ears</b>: carrying the load, literally.","<b>Stomach knots or appetite swings</b>: eating much more or much less than usual.","<b>“Wired but tired”</b>: exhausted all day, wide awake at 2am."] },
-  selfcare:{ t:"Self-Care", img:"k6", d:"<b>Small, deliberate acts that help your body and mind recover.</b> Self-care is not indulgence. It is maintenance. Tiny and repeated beats big and rare.",
+  selfcare:{ t:"Self-Care", img:"k14", d:"<b>Small, deliberate acts that help your body and mind recover.</b> Self-care is not indulgence. It is maintenance. Tiny and repeated beats big and rare.",
     ex:["Drinking a glass of water","Stepping away from noise for a while","Going to bed a bit earlier"], rel:["Rest","Comfort","Balance"],
     bodyTitle:"Signs self-care is working in your body",
     body:["<b>Deeper breath without trying</b>: usually the first thing to come back.","<b>Shoulders dropping on their own</b>: tension leaving without being asked.","<b>Easier mornings</b>: less heaviness when you wake.","<b>Appetite returning</b>: food sounding appealing again."] },
-  habits:{ t:"Healthy Habits", img:"k0", d:"<b>Routines that quietly support steadier moods.</b> Habits work in the background of your life. You rarely notice them working, only when they're missing.",
+  habits:{ t:"Healthy Habits", img:"k15", d:"<b>Routines that quietly support steadier moods.</b> Habits work in the background of your life. You rarely notice them working, only when they're missing.",
     ex:["Regular sleep and wake times","Short movement breaks","Time outdoors each day"], rel:["Energy","Focus","Calm"],
     bodyTitle:"Signs habits are working in your body",
     body:["<b>Steadier energy across the day</b>: fewer crashes and slumps.","<b>Falling asleep faster</b>: the body trusting the rhythm.","<b>Fewer unexplained aches</b>: a quieter baseline.","<b>Faster recovery after hard days</b>: the bounce-back shortening."] },
@@ -188,14 +188,18 @@ function autoPic(text){
   const has = re => re.test(t);
   if (has(/not sure|don'?t.{0,12}know|no idea|confus|can'?t name|what i (feel|felt)|numb|blank|feel nothing/)) return IMG.k1;
   if (has(/cat|kitten|kitty|puppy|dog|pet|purr/)) return IMG.k6;
+  if (has(/self.?care|self.?compassion|me.?time|treat myself|cozy|cosy/)) return IMG.k14;
   if (has(/flower|bloom|blossom|vase|spring|rose|pink/)) return IMG.k9;
   if (has(/outside|walk|field|garden|park|window|sky|sunrise|sunset|morning|fresh air|nature/)) return IMG.k11;
+  if (has(/calm|relax|chill|serene|settled|at ease/)) return IMG.k5;
   if (has(/mountain|valley|mist|hike|quiet|still|peace/)) return IMG.k12;
   if (has(/grateful|thank|joy|happy|smile|laugh|love|warm|proud|good day|good news/)) return IMG.k2;
   if (has(/cry|tears|rain|sad|down|low|heavy|blue|lonel|missing|lost/)) return IMG.k3;
   if (has(/angry|mad|frustrat|annoy|rage|unfair|fight|yell|slam/)) return IMG.k4;
-  if (has(/anx|nervous|worri|panic|overwhelm|stress|exam|deadline|test|result/)) return IMG.k7;
-  if (has(/tired|sleep|exhaust|drain|rest|slow day|breath|tea|leaf|plant|grow|seed/)) return IMG.k12;
+  if (has(/stress|overwhelm|burnout|exam|deadline|test|result|pressure|too much/)) return IMG.k13;
+  if (has(/anx|nervous|worri|panic/)) return IMG.k7;
+  if (has(/tired|sleep|exhaust|drain|rest|slow day|nap/)) return IMG.k14;
+  if (has(/breath|tea|leaf|plant|grow|seed/)) return IMG.k12;
   const pool = [IMG.k8, IMG.k9, IMG.k10, IMG.k11, IMG.k12]; /* no keyword. Pick scene art, deterministically */
   let h = 0; for (const ch of (text||"x")) h = (h*31 + ch.charCodeAt(0)) >>> 0;
   return pool[h % pool.length];

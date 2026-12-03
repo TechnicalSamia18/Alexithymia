@@ -444,6 +444,28 @@
         <div class="ph-sub">Your space, your journey. &hearts;</div>
       </div>
       <div class="acct-page">
+        <div class="card" id="authGuest" style="grid-column:1/-1">
+          <div class="guest-note"><svg><use href="#i-leaf"/></svg><span><b>History is not maintained as a guest.</b> Sign up to enjoy all features with history in its full. &hearts;</span></div>
+          <div class="auth-tabs">
+            <button class="auth-tab active" type="button" data-authtab="su">Sign Up</button>
+            <button class="auth-tab" type="button" data-authtab="li">Log In</button>
+          </div>
+          <div id="authSU">
+            <div class="field"><label>USERNAME</label><input id="suUser" placeholder="Pick a name, 2+ characters" autocomplete="username"></div>
+            <div class="field"><label>PASSWORD</label><input id="suPass" type="password" placeholder="At least 4 characters" autocomplete="new-password"></div>
+            <div class="field"><label>REPEAT PASSWORD</label><input id="suPass2" type="password" autocomplete="new-password"></div>
+            <button class="save-btn" id="suGo"><svg><use href="#i-check"/></svg>Create Account</button>
+            <p class="consent-note">Sign up is only needed once. After that, you just log in and pick up right where you left off. Everything stays on this device, in localStorage. Nothing is uploaded.</p>
+          </div>
+          <div id="authLI" style="display:none">
+            <div class="field"><label>USERNAME</label><input id="liUser" autocomplete="username"></div>
+            <div class="field"><label>PASSWORD</label><input id="liPass" type="password" autocomplete="current-password"></div>
+            <button class="save-btn" id="liGo"><svg><use href="#i-check"/></svg>Log In</button>
+          </div>
+        </div>
+        <div class="card" id="authUser" style="display:none;grid-column:1/-1">
+          <div class="guest-note ok"><svg><use href="#i-check"/></svg><span>Logged in as <b id="acctWho"></b>. Your history is saved on this device and resumes every time you log in.</span></div>
+        </div>
         <div class="card profile-card">
           <img class="p-img" id="pImg" data-img="k6" alt="Your profile kitten">
           <h3 id="pName">Your name</h3>
@@ -462,10 +484,15 @@
               </div>
             </div>
             <button class="menu-item" data-goto="settings"><svg><use href="#i-prefs"/></svg>Account Preferences</button>
-            <button class="menu-item" data-acc="pw"><svg><use href="#i-key"/></svg>Change Password</button>
-            <button class="menu-item danger" id="logoutBtn"><svg><use href="#i-x"/></svg>Log Out</button>
+            <button class="menu-item" type="button" data-acc="pw"><svg><use href="#i-key"/></svg>Change Password</button>
+            <button class="menu-item danger" id="logoutBtn" style="display:none"><svg><use href="#i-x"/></svg>Log Out</button>
           </div>
-          <p class="consent-note" id="pwNote" style="display:none">Accounts and passwords arrive with Phase 5. Right now FEELORA keeps everything local, so there's nothing to sign into. &hearts;</p>
+          <div id="pwNote" style="display:none;padding:16px 8px 4px">
+            <div class="field"><label>CURRENT PASSWORD</label><input id="cpOld" type="password" autocomplete="current-password"></div>
+            <div class="field"><label>NEW PASSWORD</label><input id="cpNew" type="password" autocomplete="new-password"></div>
+            <div class="field"><label>REPEAT NEW PASSWORD</label><input id="cpNew2" type="password" autocomplete="new-password"></div>
+            <button class="save-btn" id="cpGo"><svg><use href="#i-check"/></svg>Update Password</button>
+          </div>
         </div>
       </div>
     </section>

@@ -135,11 +135,26 @@ const todayQuest = () => QUESTS[dayOfYear() % QUESTS.length];
 const todayPrompt = () => PROMPTS[dayOfYear() % PROMPTS.length];
 
 /* ---------- state ---------- */
-const KEY = "feelora_v2";
+const KEY = "feelora_v2";      /* legacy pre-accounts data */
+const UKEY = "feelora_users";  /* { username: { pw, state } } */
+const SKEY = "feelora_session";/* current username, empty = guest */
 const dkey = d => { const p = n => String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+function currentUser(){
+  try { return localStorage.getItem(SKEY) || ""; } catch(e){ return ""; }
+}
+function readUsers(){
+  try { return JSON.parse(localStorage.getItem(UKEY)) || {}; } catch(e){ return {}; }
+}
+function writeUsers(us){ try { localStorage.setItem(UKEY, JSON.stringify(us)); } catch(e){} }
 function loadState(){
   let s = {};
-  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
+  const u = currentUser();
+  if (u){
+    const us = readUsers();
+    if (us[u] && us[u].state) s = us[u].state;
+  } else {
+    try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
+  }
   const today = new Date();
   s.moods = s.moods || {};
   const seeds = ["joyful","calm","sad","anxious","calm","joyful"];
@@ -161,7 +176,14 @@ function loadState(){
   return s;
 }
 let state = loadState();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+/* Guests get the full experience for the session, but nothing is written to
+   storage: leave the page and the history is gone. Signed-in users persist. */
+const save = () => {
+  const u = currentUser();
+  if (!u) return;
+  const us = readUsers();
+  if (us[u]){ us[u].state = state; writeUsers(us); }
+};
 
 let toastTimer;
 function toast(msg){
@@ -228,7 +250,8 @@ $("#animSwitch").addEventListener("click", () => { state.reduceAnim = !state.red
 $("#notifSwitch").addEventListener("click", () => { state.notif = !state.notif; save(); applyPrefs(); });
 $("#insSwitch").addEventListener("click", () => { state.insights = !state.insights; save(); applyPrefs(); });
 $("#eraseBtn").addEventListener("click", () => {
-  localStorage.removeItem(KEY); toast("Everything erased from this browser. Starting fresh. 🌱");
+  localStorage.removeItem(KEY); localStorage.removeItem(UKEY); localStorage.removeItem(SKEY);
+  toast("Everything erased from this browser, including saved accounts. Starting fresh. 🌱");
   setTimeout(() => location.reload(), 1200);
 });
 
@@ -854,21 +877,36 @@ $$("#stTabs button").forEach(b => b.addEventListener("click", () => {
   $$(".st-panel").forEach(p => p.classList.toggle("active", p.id === "st-" + b.dataset.tab));
 }));
 
-/* ---------- account ---------- */
+/* ---------- account & auth ---------- */
+async function hashPw(pw){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("feelora::" + pw));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
 function renderAccount(){
   $("#pName").textContent = state.name || "Your name";
   $("#pMail").textContent = state.email || "you@example.com";
   if (state.photo) $("#pImg").src = state.photo;
   $("#inName").value = state.name; $("#inMail").value = state.email;
+  const u = currentUser();
+  $("#authGuest").style.display = u ? "none" : "block";
+  $("#authUser").style.display = u ? "block" : "none";
+  $("#logoutBtn").style.display = u ? "flex" : "none";
+  if (u) $("#acctWho").textContent = u;
 }
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-acc]"); if (!a) return;
   if (a.dataset.acc === "info"){ const p = $("#accInfo"); p.style.display = p.style.display === "none" ? "block" : "none"; }
   if (a.dataset.acc === "pw"){ const n = $("#pwNote"); n.style.display = n.style.display === "none" ? "block" : "none"; }
 });
+document.addEventListener("click", e => {
+  const t = e.target.closest(".auth-tab"); if (!t) return;
+  $$(".auth-tab").forEach(b => b.classList.toggle("active", b === t));
+  $("#authSU").style.display = t.dataset.authtab === "su" ? "block" : "none";
+  $("#authLI").style.display = t.dataset.authtab === "li" ? "block" : "none";
+});
 $("#saveInfo").addEventListener("click", () => {
   state.name = $("#inName").value.trim(); state.email = $("#inMail").value.trim(); save(); renderAccount();
-  toast("Saved to this browser only. 💜");
+  toast(currentUser() ? "Saved to your account. 💜" : "Saved for this session. Sign up to keep it. 💜");
 });
 $("#photoBtn").addEventListener("click", () => $("#photoInput").click());
 $("#photoInput").addEventListener("change", e => {
@@ -877,8 +915,45 @@ $("#photoInput").addEventListener("change", e => {
   r.onload = () => { state.photo = r.result; save(); renderAccount(); toast("New photo, lovely. ✨"); };
   r.readAsDataURL(f);
 });
-$("#logoutBtn").addEventListener("click", () =>
-  toast("This is a local preview. There's nothing to log out of. Your data stays in this browser. &hearts;"));
+$("#suGo").addEventListener("click", async () => {
+  const u = $("#suUser").value.trim(), p = $("#suPass").value;
+  if (u.length < 2) return toast("Pick a username, at least 2 characters.");
+  if (p.length < 4) return toast("Password needs at least 4 characters.");
+  if (p !== $("#suPass2").value) return toast("The two passwords don't match yet.");
+  const us = readUsers();
+  if (us[u]) return toast("That username is already taken. Try logging in instead.");
+  us[u] = { pw: await hashPw(p), state };  /* today's guest session moves into the account */
+  writeUsers(us);
+  try { localStorage.setItem(SKEY, u); } catch(e){}
+  toast("Account created. Your history is saved from now on. 💜");
+  setTimeout(() => location.reload(), 900);
+});
+$("#liGo").addEventListener("click", async () => {
+  const u = $("#liUser").value.trim(), p = $("#liPass").value;
+  const rec = readUsers()[u];
+  if (!rec) return toast("No account with that username. Sign up first?");
+  if (await hashPw(p) !== rec.pw) return toast("Wrong password. Try again.");
+  try { localStorage.setItem(SKEY, u); } catch(e){}
+  toast("Welcome back. Picking up where you left off. 💜");
+  setTimeout(() => location.reload(), 900);
+});
+$("#cpGo").addEventListener("click", async () => {
+  const u = currentUser(); if (!u) return toast("Guests don't have a password. Sign up first.");
+  const us = readUsers(); const rec = us[u]; if (!rec) return;
+  if (await hashPw($("#cpOld").value) !== rec.pw) return toast("Current password doesn't match.");
+  const n = $("#cpNew").value;
+  if (n.length < 4) return toast("New password needs at least 4 characters.");
+  if (n !== $("#cpNew2").value) return toast("The two new passwords don't match.");
+  rec.pw = await hashPw(n); writeUsers(us);
+  $("#cpOld").value = $("#cpNew").value = $("#cpNew2").value = "";
+  $("#pwNote").style.display = "none";
+  toast("Password updated. 💜");
+});
+$("#logoutBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(SKEY); } catch(e){}
+  toast("Logged out. Your history stays saved under your account for next time. &hearts;");
+  setTimeout(() => location.reload(), 900);
+});
 
 /* ---------- petals ---------- */
 function makePetals(){

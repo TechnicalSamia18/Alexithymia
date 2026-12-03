@@ -331,7 +331,7 @@ body.no-anim .v-live{animation:none}
 .ln-nav button.active{background:var(--accent-soft);color:var(--accent-deep);border-color:var(--accent);font-weight:700}
 .ln-nav .ln-cap{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);padding:4px 8px}
 .ln-content{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px}
-.ln-art{align-self:start;border-radius:18px;width:100%;box-shadow:var(--shadow-sm)}
+.ln-art{align-self:start;width:150px;height:150px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow-sm)}
 .ln-def{font-size:.9rem;color:var(--ink-soft);line-height:1.65}
 .ln-def b{color:var(--ink)}
 .ln-ex{margin:12px 0 0 18px;color:var(--ink-soft);font-size:.85rem;line-height:1.8}
@@ -457,6 +457,7 @@ body[data-theme="calm"] .toast{background:#b4a7d8;color:#2e2b3a}
   .be-page,.jr-page,.ln-page,.acct-page{grid-template-columns:1fr}
   .ln-nav{flex-direction:row;flex-wrap:wrap}
   .ln-content{grid-template-columns:1fr}
+  .ln-art{justify-self:center}
   .ex-grid,.ex-grid.home4{grid-template-columns:1fr}
   .deco{display:none}
   .chat-scroll{max-height:330px}

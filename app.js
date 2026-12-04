@@ -152,21 +152,15 @@ function loadState(){
   if (u){
     const us = readUsers();
     if (us[u] && us[u].state) s = us[u].state;
-  } else {
-    try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){}
+    /* migration: very old accounts carry the old demo entries (ids s1/s2/s3).
+       They were identical for every account, which looked like one user
+       reading another user's history. They go. */
+    if (Array.isArray(s.journal)) s.journal = s.journal.filter(j => !/^s[123]$/.test(j.id));
   }
-  const today = new Date();
+  /* guests start completely empty: no moods, no journal, nothing read from
+     or written to storage. History only exists for signed-in accounts. */
   s.moods = s.moods || {};
-  const seeds = ["joyful","calm","sad","anxious","calm","joyful"];
-  for (let i = 6; i >= 1; i--){
-    const d = new Date(today); d.setDate(d.getDate() - i);
-    if (!s.moods[dkey(d)]) s.moods[dkey(d)] = seeds[6 - i];
-  }
-  s.journal = s.journal || [
-    { id:"s1", ts:Date.now()-2*36e5, mood:"calm", title:"Today, I felt calm...", text:"A quiet day, with many little joys. Not every moment needs a name.", thumb:"jt1" },
-    { id:"s2", ts:Date.now()-26*36e5, mood:"anxious", title:"A bit anxious today...", text:"Too many voices at once. I stepped outside for two minutes and it helped a little.", thumb:"jt2" },
-    { id:"s3", ts:Date.now()-50*36e5, mood:"joyful", title:"Grateful for...", text:"The cat that sat with me this morning, like it knew.", thumb:"jt3" }
-  ];
+  s.journal = s.journal || [];
   s.exLog = s.exLog || []; s.exStarted = s.exStarted || 0;
   s.streak = s.streak || 0; s.lastCheckIn = s.lastCheckIn || null;
   s.questsDone = s.questsDone || []; s.lastNudge = s.lastNudge || null;
@@ -425,12 +419,21 @@ function renderJournal(){
   list.innerHTML = state.journal.map(j => row(j)).join("") || `<div class="hs-empty">No entries yet. The first one is yours, whenever you like.</div>`;
   home.innerHTML = state.journal.slice(0,3).map(j => row(j, true)).join("") || `<div class="hs-empty">No entries yet.</div>`;
 }
+let delId = null; /* entry waiting for the user to confirm permanent delete */
 document.addEventListener("click", e => {
   const del = e.target.closest("[data-del]");
-  if (del){ state.journal = state.journal.filter(j => j.id !== del.dataset.del); save();
-    renderJournal(); renderProgress(); toast("Entry deleted. It's gone, completely."); return; }
+  if (del){ delId = del.dataset.del; $("#delOverlay").classList.add("open"); return; }
   const open = e.target.closest("[data-open]");
   if (open && state.journal.some(j => j.id === open.dataset.open)) openEntry(open.dataset.open);
+});
+$("#delCancel").addEventListener("click", () => { $("#delOverlay").classList.remove("open"); delId = null; });
+$("#delOverlay").addEventListener("click", e => { if (e.target === e.currentTarget) $("#delCancel").click(); });
+$("#delGo").addEventListener("click", () => {
+  if (!delId) return;
+  state.journal = state.journal.filter(j => j.id !== delId); save();
+  $("#delOverlay").classList.remove("open"); delId = null;
+  renderJournal(); renderHistory(); renderProgress();
+  toast("Entry deleted. It's gone, permanently.");
 });
 
 /* ---------- entry view · full text + opt-in Flora reflection ---------- */
@@ -835,6 +838,12 @@ $$(".be-dot").forEach(d => d.addEventListener("click", () => pickPart(d.dataset.
 
 /* ---------- history ---------- */
 function renderHistory(){
+  /* guests have no history at all: show the sign-in prompt, hide the data */
+  const guest = !currentUser();
+  $("#hsGuest").style.display = guest ? "block" : "none";
+  $("#hsBody").style.display = guest ? "none" : "block";
+  $("#hsTabs").style.display = guest ? "none" : "inline-flex";
+  if (guest) return;
   renderCharts(); renderInsights();
   const c = weekCounts();
   const top = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -915,25 +924,33 @@ $("#photoInput").addEventListener("change", e => {
   r.onload = () => { state.photo = r.result; save(); renderAccount(); toast("New photo, lovely. ✨"); };
   r.readAsDataURL(f);
 });
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 $("#suGo").addEventListener("click", async () => {
-  const u = $("#suUser").value.trim(), p = $("#suPass").value;
+  const u = $("#suUser").value.trim(), m = $("#suMail").value.trim().toLowerCase(), p = $("#suPass").value;
+  if (currentUser()) return toast("You're already logged in. Log out first to create a different account.");
   if (u.length < 2) return toast("Pick a username, at least 2 characters.");
+  if (!validEmail(m)) return toast("A real email is required. Example: you@gmail.com");
   if (p.length < 4) return toast("Password needs at least 4 characters.");
   if (p !== $("#suPass2").value) return toast("The two passwords don't match yet.");
   const us = readUsers();
   if (us[u]) return toast("That username is already taken. Try logging in instead.");
-  us[u] = { pw: await hashPw(p), state };  /* today's guest session moves into the account */
+  if (Object.values(us).some(r => (r.email || "").toLowerCase() === m))
+    return toast("An account already exists with this email. One account per email. Try logging in instead.");
+  state.email = m; state.name = state.name || u;
+  us[u] = { pw: await hashPw(p), email: m, state };  /* today's guest session moves into the account */
   writeUsers(us);
   try { localStorage.setItem(SKEY, u); } catch(e){}
   toast("Account created. Your history is saved from now on. 💜");
   setTimeout(() => location.reload(), 900);
 });
 $("#liGo").addEventListener("click", async () => {
-  const u = $("#liUser").value.trim(), p = $("#liPass").value;
-  const rec = readUsers()[u];
-  if (!rec) return toast("No account with that username. Sign up first?");
-  if (await hashPw(p) !== rec.pw) return toast("Wrong password. Try again.");
-  try { localStorage.setItem(SKEY, u); } catch(e){}
+  const id = $("#liUser").value.trim(), p = $("#liPass").value;
+  if (!id) return toast("Enter your email or username first.");
+  const us = readUsers();
+  const key = Object.keys(us).find(k => k === id || (us[k].email || "").toLowerCase() === id.toLowerCase());
+  if (!key) return toast("No account with that email or username. Sign up first?");
+  if (await hashPw(p) !== us[key].pw) return toast("Wrong password. Try again.");
+  try { localStorage.setItem(SKEY, key); } catch(e){}
   toast("Welcome back. Picking up where you left off. 💜");
   setTimeout(() => location.reload(), 900);
 });

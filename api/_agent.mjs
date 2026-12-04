@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const MODEL = "gemini-2.5-flash";
+export const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 /* ---------- key loading (never logged, never sent to the client) ---------- */
 export function loadKey() {
@@ -117,20 +117,26 @@ export async function callGemini(key, history, sys = SYSTEM_INSTRUCTION) {
   try { return JSON.parse(text).reply || null; } catch { return text.slice(0, 600); }
 }
 
-/* ---------- key validation (cheap, cached 60s. No quota cost) ---------- */
+/* ---------- key validation (cached 60s) ----------
+   A real 1-token generateContent, not models.list: a project with the free
+   tier disabled passes models.list but 403s on every chat. This catches it,
+   so /api/health reports the truth. */
 let keyCheck = { t: 0, ok: false, err: "unchecked" };
 export async function checkKey(key) {
   if (Date.now() - keyCheck.t < 60000) return keyCheck;
   try {
     const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=1`,
-      { signal: AbortSignal.timeout(8000) }
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(key)}`,
+      { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 1 } }),
+        signal: AbortSignal.timeout(12000) }
     );
     if (r.ok) keyCheck = { t: Date.now(), ok: true, err: null };
     else {
       const body = await r.text();
       const err = /billing|free tier/i.test(body) ? "billing"
         : /location is not supported|FAILED_PRECONDITION/i.test(body) ? "region-billing"
+        : /quota|RESOURCE_EXHAUSTED/i.test(body) ? "quota"
         : (r.status === 400 || r.status === 401 || r.status === 403) ? "invalid-or-restricted"
         : `http ${r.status}`;
       keyCheck = { t: Date.now(), ok: false, err };

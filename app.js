@@ -89,6 +89,11 @@ const TITLES = { home:"Home · Your gentle space", discover:"Discover · Chat wi
   exercises:"Exercises · Small steps, big difference", journal:"Journal · Write, reflect, grow", history:"History · Patterns, not scores",
   learn:"Learn · Understand your emotions", settings:"Settings · Make it yours", account:"Account · Your space, your journey" };
 const FLORA = {
+  failure:["Losing something you put effort into stings: disappointment is the usual weight, often with frustration right beside it. It says nothing about your worth. Rest counts as a response today. Want to tell me how it went, or let it sit for now? 💜",
+           "Coming up short after trying hard hurts, and the disappointment is real even when everyone says it's fine. Bodies often carry it as heaviness or tiredness. Nothing to fix this second. Would writing it out here help get it out of your head?"],
+  body:["A hurting head often travels with pressure, worry, or overload: the body reports what the words haven't named yet. You don't have to find the feeling; noticing the sensation already counts. A slow breath or some water might take the edge down. Does pressure or worry feel closer, even a little? 💜",
+        "That sensation is real data, even without a feeling name. Heads, chests and stomachs most often carry stress, worry, or something that felt unfair. Nothing to fix this second. If one word fits it, heavy, tight, buzzy, say that and we'll go from there. 🌸",
+        "Pain like that is the body speaking first. Sometimes it rides along with a feeling that hasn't found words yet; sometimes it's just a long day. Both are okay. Would a short Breathing Space help, or do you want to keep talking?"],
   grief:["I'm sorry. Losing someone is one of the heaviest things a person can carry. Feeling almost nothing while it happens is common: shock puts feelings on pause, and that does not mean you didn't love them. The hurting chest is often sadness and guilt traveling together. You don't have to name any of it right now. Would you like to tell me about them, or just breathe for a moment? 💜",
         "'Maybe it's my fault' is a very common thought after a loss, and it usually means you cared and wish you could have done more. It is not proof that you did something wrong. Shock and numbness after a death are the body protecting itself; the feelings usually arrive later, in pieces. Would you like to tell me a little about them, or would a slow breathing moment help more right now?",
         "Grief can look like flatness on the outside while the body holds the pain inside: a heavy, hurting chest is often exactly that. Nothing about your reaction is wrong or missing. When it feels ready, telling one small memory can let a little of it through. Want to write that here, or sit with it for now? 💜"],
@@ -613,6 +618,23 @@ document.addEventListener("keydown", e => {
 /* ---------- chat with Flora ---------- */
 let agentMode = false; // true when server + Gemini agent is reachable
 const chatHistory = []; // {role:'user'|'flora', text} for the agent
+/* context-aware fallback for demo mode: anchor to the user's own words,
+   vary the reply, never repeat the same line twice in a row */
+let lastEcho = "";
+function echoReply(text){
+  const s = (text || "").trim().replace(/\s+/g, " ");
+  const snip = s.length > 70 ? s.slice(0, 70).trim() + "…" : s;
+  const opts = [
+    `I hear you: "${snip}". That sounds like it took real energy. When something like that lands, the body usually notices first: heavy, tense, tight, or tired. Does one of those fit anywhere right now? Even "not sure" is an answer. 💜`,
+    `Thank you for telling me: "${snip}". I won't guess what you feel; only you know that. But you can scan slowly: jaw, shoulders, chest, stomach. Whatever you notice is data, not a verdict. What shows up, even a little? 🌸`,
+    `"${snip}" sounds like it mattered. Situations like that often carry several feelings at once, and mixed signals are common and okay. If you want, tell me what happened right before it, or how your body is right now. I'm listening. 💜`,
+    `I read your words twice: "${snip}". Nothing about that needs fixing right away. Naming is hard, so start smaller: what got heavier after it, and what got lighter? One word is enough. 🌸`
+  ];
+  let r = opts[Math.floor(Math.random() * opts.length)];
+  if (r === lastEcho) r = opts[(opts.indexOf(r) + 1) % opts.length];
+  lastEcho = r;
+  return r;
+}
 function floraReply(text){
   const t = text.toLowerCase();
   const pick = a => a[Math.floor(Math.random()*a.length)];
@@ -621,11 +643,13 @@ function floraReply(text){
   if (/thank|shukriya|thx/.test(t)) return "Any time. 💜 I'm here whenever you want to talk, explore, or just be.";
   if (/^(ok|okay|cool|nice|same|nm)\b/.test(t)) return pick(FLORA.default);
   /* situation-aware first. Most specific topics win. Grief outranks everything */
-  if (/died|die[d]?|dead|death|pass(ed)? away|passing away|funeral|grief|grieving|mourn|grave|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/.test(t)) return pick(FLORA.grief);
+  if (/\b(died|dies|dead|death|deceased)\b|\bpass(ed|ing)? away\b|funeral|grief|grieving|mourn|\bgrave\b|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/.test(t)) return pick(FLORA.grief);
   if (/ice block|iceberg|cold[- ]?heart|like a robot|you (don'?t|do not) (even )?feel|called me|makes? fun|mock|insult|stupid|idiot|useless/.test(t)) return pick(FLORA.hurt);
   if (/what'?s the point|no point|why bother|give up|hopeless|worthless|pointless|hate my ?self|life is pointless/.test(t)) return pick(FLORA.hopeless);
+  if (/\b(race|match|game|competition|contest|tournament|final)\b.*\b(lost|lose)|\b(lost|lose)\b.*\b(race|match|game|competition|contest|tournament|final)|\bfail(ed|ing|ure)?\b|didn'?t win|last place|flunk(ed)?/.test(t)) return pick(FLORA.failure);
   if (/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|shout|slam|argument/.test(t)) return pick(FLORA.conflict);
   if (/don'?t know (what|how).*(feel|feeling)|no idea what|not sure what i feel|feel nothing|feeling nothing|numb|empty|can'?t feel|don'?t feel anything|blank inside|no feelings/.test(t)) return pick(FLORA.numb);
+  if (/\b(head ?ache|migraine|my head|hurts?|ach(e|ing)|pain|stomach|chest|tense|tight|heart rac(e|ing)|shak(e|ing)|sweat|knot)/.test(t)) return pick(FLORA.body);
   if (/exam|test|quiz|homework|assignment|deadline|study|studying|uni|university|college|semester|grades|marks|result/.test(t)) return pick(FLORA.exam);
   if (/lonely|alone|no one|nobody|left out|isolated|no friends/.test(t)) return pick(FLORA.lonely);
   if (/tired|exhaust|sleepy|drain|no energy/.test(t)) return pick(FLORA.tired);
@@ -634,7 +658,7 @@ function floraReply(text){
   if (/angry|mad at|frustrat|annoy|furious|rage/.test(t)) return pick(FLORA.angry);
   if (/good|great|happy|calm|better|joy|excited|proud/.test(t)) return pick(FLORA.joy);
   if (/breath/.test(t)) return "Let's breathe together. 💜 I'm opening the Breathing Space for you.";
-  return pick(FLORA.default);
+  return echoReply(text);
 }
 function addMsg(text, me){
   const div = document.createElement("div");

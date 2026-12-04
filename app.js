@@ -89,6 +89,10 @@ const TITLES = { home:"Home · Your gentle space", discover:"Discover · Chat wi
   exercises:"Exercises · Small steps, big difference", journal:"Journal · Write, reflect, grow", history:"History · Patterns, not scores",
   learn:"Learn · Understand your emotions", settings:"Settings · Make it yours", account:"Account · Your space, your journey" };
 const FLORA = {
+  light:["A body that feels light is often joy or excitement traveling in the chest, and a wedding is full of that: happiness, love, maybe some nervous flutter too. That counts as real data here, good feelings too. Would you call it joy, excitement, or something softer? 🌸",
+         "Light usually means something good is moving through you: joy, relief, excitement. Noticing and naming the good ones is exactly what this space is for, not only the hard ones. Want to log it in your journal as joy, or keep telling me about the day? 💜"],
+  heavy:["Heavy is usually what sadness, pressure, or tiredness feels like in the body. And its opposite, light, is often joy or relief: sounds like you were pointing at the light side. Does joy, excitement, or relief fit, even loosely? Even 'not sure' is fine. 💜",
+         "A heavy body on a day like that can mean a mix: happiness for someone else, tiredness under it, maybe nerves too. Mixed signals are common and allowed here. If you had to pick one word for the weight right now, heavy or light, which is closer? 🌸"],
   failure:["Losing something you put effort into stings: disappointment is the usual weight, often with frustration right beside it. It says nothing about your worth. Rest counts as a response today. Want to tell me how it went, or let it sit for now? 💜",
            "Coming up short after trying hard hurts, and the disappointment is real even when everyone says it's fine. Bodies often carry it as heaviness or tiredness. Nothing to fix this second. Would writing it out here help get it out of your head?"],
   body:["A hurting head often travels with pressure, worry, or overload: the body reports what the words haven't named yet. You don't have to find the feeling; noticing the sensation already counts. A slow breath or some water might take the edge down. Does pressure or worry feel closer, even a little? 💜",
@@ -501,6 +505,8 @@ function localReflect(text){
   /* situation reads first: concrete beats vague when the story is clear */
   if (has(/died|dead|death|pass(ed)? away|passing away|funeral|grief|grieving|mourn|grave|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/))
     return "Your words hold a real loss, and the flatness you describe is very common right after a death: shock can put feelings on pause while the body keeps the pain, which may be the hurting chest you mention. Feeling little in the moment does not mean you didn't love them, and “maybe it's my fault” usually means you cared and wish you had done more. Sadness and guilt often travel together with grief, arriving in pieces rather than all at once. If you'd like, tell me one small thing about them; if not, leaving it here is okay too. 💜";
+  if (has(/wedding|engagement|party|celebrat|birthday|good news|promotion|graduat|feel(s|ing)? (so |kinda |kind of |really |)?(light|floaty|floating|warm|glowy)|float(y|ing)|can'?t stop smil/) && !has(/cry|crying|sad|disaster|ruined|cancel|fight|funeral/))
+    return "Under the “idk” there seems to be something genuinely good here: a light, warm body usually means joy, excitement, or relief is moving through, maybe with a little nervous flutter beside it, and good feelings count as real data in this space as much as the hard ones. Naming them is the same skill: you noticed lightness where confusion usually sits, which is real progress. Joy looks like the closest fit so far, with excitement or love possibly in the mix. Would you like to log this one as joy? 💜";
   if (has(/friend.{0,50}(talk|other people|hanging|left)|talk(ing)? about me|behind my back|left ?out|exclud|ignor(e|ing|ed) me|left me out/))
     return "Your words tell a clear story: seeing your friends with other people while they talk about you, and a chest that literally hurts while you watch. When friendships wound like that, the usual feelings are hurt and disappointment, often with some anger underneath. “Maybe I don't care” is very often the mind protecting itself from exactly that hurt; your chest is reporting what the words won't admit yet. Nothing has to be decided today, and noticing it already counts. Does hurt or disappointment land closer, even a little?";
   if (has(/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|slam/))
@@ -624,7 +630,11 @@ let lastEcho = "";
 function echoReply(text){
   const s = (text || "").trim().replace(/\s+/g, " ");
   const snip = s.length > 70 ? s.slice(0, 70).trim() + "…" : s;
-  const opts = [
+  const pos = /\b(happy|joy|great|amazing|wonderful|light|floaty|excited|good news|won|win|proud|celebrat|wedding|party|beautiful|lovely)\b/.test(s.toLowerCase());
+  const opts = pos ? [
+    `"${snip}" sounds like it carried something good: joy, excitement, or relief often show up as lightness or warmth in the body. Naming the good feelings counts here just as much as the hard ones. Which word fits best, even loosely? 🌸`,
+    `I hear you: "${snip}". That has a bright shape to it: light, buzzy, warm body feelings usually mean joy or excitement is moving through, maybe with a little nervous flutter beside it. Want to keep telling me, or log it as joy in the journal? 💜`
+  ] : [
     `I hear you: "${snip}". That sounds like it took real energy. When something like that lands, the body usually notices first: heavy, tense, tight, or tired. Does one of those fit anywhere right now? Even "not sure" is an answer. 💜`,
     `Thank you for telling me: "${snip}". I won't guess what you feel; only you know that. But you can scan slowly: jaw, shoulders, chest, stomach. Whatever you notice is data, not a verdict. What shows up, even a little? 🌸`,
     `"${snip}" sounds like it mattered. Situations like that often carry several feelings at once, and mixed signals are common and okay. If you want, tell me what happened right before it, or how your body is right now. I'm listening. 💜`,
@@ -646,6 +656,9 @@ function floraReply(text){
   if (/\b(died|dies|dead|death|deceased)\b|\bpass(ed|ing)? away\b|funeral|grief|grieving|mourn|\bgrave\b|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/.test(t)) return pick(FLORA.grief);
   if (/ice block|iceberg|cold[- ]?heart|like a robot|you (don'?t|do not) (even )?feel|called me|makes? fun|mock|insult|stupid|idiot|useless/.test(t)) return pick(FLORA.hurt);
   if (/what'?s the point|no point|why bother|give up|hopeless|worthless|pointless|hate my ?self|life is pointless/.test(t)) return pick(FLORA.hopeless);
+  /* valence matters: light/warm/celebration reads as joy, not weight */
+  if (!/\bcry|crying|sad|disaster|ruined|cancel|fight|funeral\b/.test(t) && /wedding|engagement|party|celebrat|birthday|good news|promotion|graduat|body (feels|is) light|feel(s|ing)? (so |kinda |kind of |really |)?(light|floaty|floating|warm|glowy)|float(y|ing)|can'?t stop smil/.test(t)) return pick(FLORA.light);
+  if (/\bheavy\b|weighs? (me|us) down|weighed down/.test(t)) return pick(FLORA.heavy);
   if (/\b(race|match|game|competition|contest|tournament|final)\b.*\b(lost|lose)|\b(lost|lose)\b.*\b(race|match|game|competition|contest|tournament|final)|\bfail(ed|ing|ure)?\b|didn'?t win|last place|flunk(ed)?/.test(t)) return pick(FLORA.failure);
   if (/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|shout|slam|argument/.test(t)) return pick(FLORA.conflict);
   if (/don'?t know (what|how).*(feel|feeling)|no idea what|not sure what i feel|feel nothing|feeling nothing|numb|empty|can'?t feel|don'?t feel anything|blank inside|no feelings/.test(t)) return pick(FLORA.numb);

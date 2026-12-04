@@ -89,6 +89,9 @@ const TITLES = { home:"Home · Your gentle space", discover:"Discover · Chat wi
   exercises:"Exercises · Small steps, big difference", journal:"Journal · Write, reflect, grow", history:"History · Patterns, not scores",
   learn:"Learn · Understand your emotions", settings:"Settings · Make it yours", account:"Account · Your space, your journey" };
 const FLORA = {
+  grief:["I'm sorry. Losing someone is one of the heaviest things a person can carry. Feeling almost nothing while it happens is common: shock puts feelings on pause, and that does not mean you didn't love them. The hurting chest is often sadness and guilt traveling together. You don't have to name any of it right now. Would you like to tell me about them, or just breathe for a moment? 💜",
+        "'Maybe it's my fault' is a very common thought after a loss, and it usually means you cared and wish you could have done more. It is not proof that you did something wrong. Shock and numbness after a death are the body protecting itself; the feelings usually arrive later, in pieces. Would you like to tell me a little about them, or would a slow breathing moment help more right now?",
+        "Grief can look like flatness on the outside while the body holds the pain inside: a heavy, hurting chest is often exactly that. Nothing about your reaction is wrong or missing. When it feels ready, telling one small memory can let a little of it through. Want to write that here, or sit with it for now? 💜"],
   hurt:["That would sting anyone. Being called an 'ice block' hurts twice as much when you're still learning to name what's inside. Her words describe her frustration, not your worth: feelings are real even before they have names. When you're calm, you could tell her 'I do feel things, I just show them differently.' Want to write down what you'd say, or take a breath first? 💜",
         "Being told you 'don't even feel anything' is one of the most unfair things to hear. Especially when feeling is exactly what you're working on. It says more about her day than about you. Nothing to fix this second. Would it help to write your side of it here, so it's out of your head?"],
   hopeless:["Sometimes the mind whispers 'what's the point'. That's exhaustion talking, not truth. 💜 You don't have to carry this alone: is there one person you could tell today how heavy this is? I'm here too. And if it ever feels too heavy to hold, please tell someone you trust. You deserve real support, not just coping."],
@@ -491,6 +494,8 @@ function localReflect(text){
   const t = (text||"").toLowerCase();
   const has = re => re.test(t);
   /* situation reads first: concrete beats vague when the story is clear */
+  if (has(/died|dead|death|pass(ed)? away|passing away|funeral|grief|grieving|mourn|grave|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/))
+    return "Your words hold a real loss, and the flatness you describe is very common right after a death: shock can put feelings on pause while the body keeps the pain, which may be the hurting chest you mention. Feeling little in the moment does not mean you didn't love them, and “maybe it's my fault” usually means you cared and wish you had done more. Sadness and guilt often travel together with grief, arriving in pieces rather than all at once. If you'd like, tell me one small thing about them; if not, leaving it here is okay too. 💜";
   if (has(/friend.{0,50}(talk|other people|hanging|left)|talk(ing)? about me|behind my back|left ?out|exclud|ignor(e|ing|ed) me|left me out/))
     return "Your words tell a clear story: seeing your friends with other people while they talk about you, and a chest that literally hurts while you watch. When friendships wound like that, the usual feelings are hurt and disappointment, often with some anger underneath. “Maybe I don't care” is very often the mind protecting itself from exactly that hurt; your chest is reporting what the words won't admit yet. Nothing has to be decided today, and noticing it already counts. Does hurt or disappointment land closer, even a little?";
   if (has(/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|slam/))
@@ -615,7 +620,8 @@ function floraReply(text){
     return "Hi! I'm Flora 🌸 It's good to see you. How are you feeling right now, or is that a hard question today? Either answer is fine.";
   if (/thank|shukriya|thx/.test(t)) return "Any time. 💜 I'm here whenever you want to talk, explore, or just be.";
   if (/^(ok|okay|cool|nice|same|nm)\b/.test(t)) return pick(FLORA.default);
-  /* situation-aware first. Most specific topics win */
+  /* situation-aware first. Most specific topics win. Grief outranks everything */
+  if (/died|die[d]?|dead|death|pass(ed)? away|passing away|funeral|grief|grieving|mourn|grave|janaza|lost (someone|a loved one|my (mom|dad|mother|father|grand|uncle|aunt|brother|sister|cousin|friend|pet))|loved one/.test(t)) return pick(FLORA.grief);
   if (/ice block|iceberg|cold[- ]?heart|like a robot|you (don'?t|do not) (even )?feel|called me|makes? fun|mock|insult|stupid|idiot|useless/.test(t)) return pick(FLORA.hurt);
   if (/what'?s the point|no point|why bother|give up|hopeless|worthless|pointless|hate my ?self|life is pointless/.test(t)) return pick(FLORA.hopeless);
   if (/sister|brother|mom|mother|dad|father|parents|family|cousin|roommate|friend.*fight|fight|fought|argu|yell|shout|slam|argument/.test(t)) return pick(FLORA.conflict);
@@ -736,9 +742,12 @@ async function openVoice(){
     stream.getTracks().forEach(t => t.stop());
   } catch(err){
     const n = (err && err.name) || "UnknownError";
+    const mob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     voiceMsg(
       n === "NotAllowedError" || n === "PermissionDeniedError" ?
-      "The microphone is blocked for this page. In Chrome, click the <b>lock / mic icon in the address bar</b> → Microphone → Allow → reload the page. (Windows: Settings → Privacy → Microphone → allow desktop apps.) Typing below always works. 💜" :
+      (mob
+        ? "The microphone is blocked for this page. On your phone: tap the <b>🔒 icon next to the address</b> → Permissions → Microphone → Allow → reload the page. If it still fails, check your phone's Settings → Apps → Browser → Permissions → Microphone → Allow. Typing below always works. 💜"
+        : "The microphone is blocked for this page. In Chrome, click the <b>lock / mic icon in the address bar</b> → Microphone → Allow → reload the page. (Windows: Settings → Privacy → Microphone → allow desktop apps.) Typing below always works. 💜") :
       n === "NotFoundError" || n === "DevicesNotFoundError" ?
       "No microphone was found on this device. Typing below works perfectly. 💜" :
       n === "NotReadableError" ?
